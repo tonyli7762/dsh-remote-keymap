@@ -58,6 +58,12 @@
 - 方向键、音量键建议留空：方向键绑了会让输入框里的光标乱跑，音量键绑了会和系统音量打架。
 - 映射存在浏览器本地（`localStorage`），换浏览器/清缓存会丢，需要重新学一遍。
 
+## 截图
+
+| 设置卡片 | 冲突提示 |
+|---|---|
+| ![卡片](https://raw.githubusercontent.com/OWNER/dsh-remote-keymap/main/test/verify-screenshot.png) | ![冲突](https://raw.githubusercontent.com/OWNER/dsh-remote-keymap/main/test/conflict-screenshot.png) |
+
 ## 开发
 
 ```bash
@@ -85,13 +91,16 @@ MIT.
 | 浏览器（默认） | 插件直接听浏览器 keydown。免安装，但**输入法会把多数遥控器键吃掉**（只报 `Process`/229），返回键在英文态会变成 `Backspace` 去删字 | 上架市场给别人用 |
 | 本机服务 | `tools/remotekeyd.py` 直接读 `/dev/input/event15` 并用 `EVIOCGRAB` 独占，键名永远准确、不受输入法影响；音量的两个键由它调 `pactl` | 自己这台机器 |
 
-装本机服务（一次性）：
+装本机服务（一次性，脚本会自己写 systemd 单元）：
 
 ```bash
-cp dsh-remote-keymap/tools/remotekeyd.service ~/.config/systemd/user/
-systemctl --user daemon-reload && systemctl --user enable --now remotekeyd
-curl -s http://127.0.0.1:8941/healthz     # {"grabbed":true,"device":"/dev/input/event15",...}
+sudo usermod -aG input "$USER"          # 读 /dev/input 需要 input 组，之后重新登录
+bash tools/install-daemon.sh --grab      # 装好并启动
+curl -s http://127.0.0.1:8941/healthz    # {"grabbed":true,"device":"/dev/input/event15"}
 ```
+
+> 不需要独占设备就去掉 `--grab`：按键仍会传给系统（能用，但可能触发系统默认行为）。
+> 卸载：`systemctl --user disable --now remotekeyd && rm ~/.config/systemd/user/remotekeyd.service`
 
 然后在插件卡片里把「按键来源」切到 **本机服务**。
 
