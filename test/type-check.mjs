@@ -190,6 +190,37 @@ async function main() {
   })()`)
   record('页面可访问配置', warn.hasLearnHint)
 
+  await send('Input.insertText', { text: '甲乙丙' })
+  await sleep(400)
+
+  // G. 输入法上屏保护：把「删除一个字符」绑到空格，上屏后紧跟的那一下不能删字
+  await evaluate(`(async () => {
+    const ed = document.querySelector('[contenteditable="true"]')
+    ed.focus()
+    const r = document.createRange()
+    r.selectNodeContents(ed); r.collapse(false)
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r)
+    window.__dshRemoteKeymap.setConfig({ bindings: { ...window.__dshRemoteKeymap.getConfig().bindings, deleteChar: { key: ' ', code: 'Space', keyCode: 32 } } })
+    return true
+  })()`)
+  const before = await evaluate('(document.querySelector("[contenteditable=true]")?.innerText ?? "").length')
+  const guarded = await evaluate(`(async () => {
+    window.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }))
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', keyCode: 32, bubbles: true, cancelable: true }))
+    await new Promise((r) => setTimeout(r, 150))
+    return document.querySelector('[contenteditable="true"]')?.innerText.length ?? -1
+  })()`)
+  record('输入法上屏后紧跟的按键不触发动作', guarded === before, `before=${before} after=${guarded}`)
+
+  // H. 上屏保护不能把所有键都挡住：等过 400ms 后同一个键仍应生效
+  const later = await evaluate(`(async () => {
+    await new Promise((r) => setTimeout(r, 500))
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', keyCode: 32, bubbles: true, cancelable: true }))
+    await new Promise((r) => setTimeout(r, 200))
+    return document.querySelector('[contenteditable="true"]')?.innerText.length ?? -1
+  })()`)
+  record('过了保护窗口后按键恢复正常', later === before - 1, `before=${before} later=${later}`)
+
   chrome.kill()
   const failed = results.filter((r) => !r.ok)
   console.log(`\n${results.length - failed.length}/${results.length} 通过`)
