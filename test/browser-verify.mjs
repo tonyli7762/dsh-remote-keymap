@@ -21,7 +21,11 @@ import { spawn, execSync } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { rmSync } from 'node:fs'
 
-const PORT = 9333
+// 端口必须是「这个脚本专属」的：一旦被别人占用，本脚本启动的 Chrome 拿不到 CDP，
+// 而 waitForCdp() 会静默连上对方的浏览器 → 页面状态不对 → evaluate 莫名超时。
+// 9333 曾被 Hermes 闲鱼工作流的 Chrome 占用（2026-12-06 实测），故改用 9407。
+// 可用 VERIFY_PORT 覆盖；启动前会做占用预检，占用则直接报错退出。
+const PORT = Number(process.env.VERIFY_PORT ?? 9407)
 const PROFILE_DIR = process.env.VERIFY_PROFILE ?? '/home/li/harness-test/dsh-remote-keymap/.chrome-profile'
 const BASE = process.env.DSH_BASE ?? 'http://127.0.0.1:3000'
 const SHOT = '/home/li/harness-test/dsh-remote-keymap/test/verify-screenshot.png'
@@ -46,6 +50,26 @@ function record(name, ok, extra = '') {
 }
 
 rmSync(PROFILE_DIR, { recursive: true, force: true })
+
+/** 端口预检：端口已被别人占用就直接失败，绝不连到别人的浏览器。 */
+async function assertPortFree() {
+  try {
+    const res = await fetch(`http://127.0.0.1:${PORT}/json/version`, { signal: AbortSignal.timeout(1500) })
+    if (res.ok) {
+      const info = await res.json()
+      throw new Error(
+        `端口 ${PORT} 已被占用（浏览器：${info.Browser ?? '未知'}）。` +
+          `换一个端口再跑，例如：VERIFY_PORT=9410 node test/browser-verify.mjs`,
+      )
+    }
+  } catch (e) {
+    if (e instanceof Error && e.message.includes('已被占用')) throw e
+    /* 连不上 = 端口空闲，符合预期 */
+  }
+}
+
+await assertPortFree()
+
 const chrome = spawn(
   'google-chrome',
   [

@@ -4,3 +4,5 @@ tools/__pycache__/
 test/*.png
 node_modules/
 tools/keylog.jsonl
+
+*.bak-*
