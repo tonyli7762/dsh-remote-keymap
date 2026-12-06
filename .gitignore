@@ -1,3 +1,5 @@
 .chrome-*/
+tools/keylog.jsonl
+tools/__pycache__/
 test/*.png
 node_modules/

@@ -77,3 +77,35 @@ and the voice key can be push-to-talk or toggle. The remote's dedicated voice ke
 key events, so bind another button for dictation instead. Bindings live in `localStorage`.
 
 MIT.
+
+## 两种按键来源（重要）
+
+| 模式 | 说明 | 适合 |
+|---|---|---|
+| 浏览器（默认） | 插件直接听浏览器 keydown。免安装，但**输入法会把多数遥控器键吃掉**（只报 `Process`/229），返回键在英文态会变成 `Backspace` 去删字 | 上架市场给别人用 |
+| 本机服务 | `tools/remotekeyd.py` 直接读 `/dev/input/event15` 并用 `EVIOCGRAB` 独占，键名永远准确、不受输入法影响；音量的两个键由它调 `pactl` | 自己这台机器 |
+
+装本机服务（一次性）：
+
+```bash
+cp dsh-remote-keymap/tools/remotekeyd.service ~/.config/systemd/user/
+systemctl --user daemon-reload && systemctl --user enable --now remotekeyd
+curl -s http://127.0.0.1:8941/healthz     # {"grabbed":true,"device":"/dev/input/event15",...}
+```
+
+然后在插件卡片里把「按键来源」切到 **本机服务**。
+
+实测按键表（2026-12-06，读设备所得，14 键全部确认）：
+
+| 物理键 | Linux keycode | 插件里看到 |
+|---|---|---|
+| 返回 | 158 | `BrowserBack` / 166 |
+| 主页 | 172 | `BrowserHome` / 172 |
+| OK（中间圆键） | 353 | `Enter` / 13 |
+| 静音 | 113 | `AudioVolumeMute` / 173 |
+| YouTube | 588 | `Key588` / 588 |
+| NETFLIX | 589 | `Key589` / 589 |
+| 电源 | 152 | `Key152` / 152 |
+| 输入源 | 426 | `Key426` / 426 |
+| 音量 + / − | 115 / 114 | `AudioVolumeUp` / 175、`AudioVolumeDown` / 174 |
+| 方向 | 103/108/105/106 | `ArrowUp/Down/Left/Right` / 38/40/37/39 |
