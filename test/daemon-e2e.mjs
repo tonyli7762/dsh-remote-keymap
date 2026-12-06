@@ -2,9 +2,11 @@
  * 方案 B 端到端验证：真浏览器 + 真 daemon(127.0.0.1:8941) + /push 假装按键。
  * 验证点：① 切到「本机服务」后 EventSource 连上；② /push 返回键 → 草稿少一个字。
  */
+import { markSessions, cleanupSessions } from './_sessions.mjs'
 import { spawn, execSync } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
 
+const SESSION_MARK = markSessions()
 const PORT = 9361
 const BASE = 'http://127.0.0.1:3000'
 const TOKEN = execSync(`journalctl --user -u dsh-web --no-pager -o cat | grep -oE 'token=[A-Za-z0-9_-]+' | tail -1`, { encoding: 'utf8' }).trim().split('=')[1]

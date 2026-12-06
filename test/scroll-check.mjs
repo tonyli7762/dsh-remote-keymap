@@ -1,4 +1,5 @@
 // 验证方向键绑定「消息区向上翻/向下翻」后真的能滚动对话正文
+import { markSessions, cleanupSessions } from './_sessions.mjs'
 import { spawn, execSync } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
 const PORT=9398, BASE='http://127.0.0.1:3000'
@@ -26,4 +27,5 @@ console.log(b.top < a.top - 100 ? '✔ 向上翻有效' : '✘ 向上翻无效')
 console.log(c.top > b.top + 100 ? '✔ 向下翻有效' : '✘ 向下翻无效')
 const ok = (b.top < a.top - 100) && (c.top > b.top + 100)
 console.log(ok ? '\n2/2 通过' : '\n0/2 通过')
-chrome.kill();process.exit(ok ? 0 : 1)
+try { const gone = cleanupSessions(SESSION_MARK); if (gone.length) console.log(`已清理本次测试创建的会话 ${gone.length} 个`) } catch {}
+chrome.kill(); process.exit(ok ? 0 : 1)

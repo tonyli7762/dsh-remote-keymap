@@ -1,7 +1,9 @@
 // 验证「长时间不用 / 服务重启后仍能用」：SSE 断开后靠 /since 轮询补上，不需要刷新页面
+import { markSessions, cleanupSessions } from './_sessions.mjs'
 import { spawn, execSync } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { readFileSync, existsSync } from 'node:fs'
+const SESSION_MARK = markSessions()
 const PORT = 9401, BASE = 'http://127.0.0.1:3000'
 const LOG = '/home/li/harness-test/dsh-remote-keymap/tools/keylog.jsonl'
 const TOKEN = execSync('journalctl --user -u dsh-web --no-pager -o cat | grep -oE "token=[A-Za-z0-9_-]+" | tail -1', { encoding: 'utf8' }).trim().split('=')[1]
@@ -42,4 +44,5 @@ rec('无需刷新页面', (await ev(`window.__dshRemoteKeymap.debug ? true : fal
 console.log(out.join('\n'))
 const pass = out.filter((l) => l.startsWith('✔')).length
 console.log(`\n${pass}/${out.length} 通过`)
+try { const gone = cleanupSessions(SESSION_MARK); if (gone.length) console.log(`已清理本次测试创建的会话 ${gone.length} 个`) } catch {}
 chrome.kill(); process.exit(pass === out.length ? 0 : 1)

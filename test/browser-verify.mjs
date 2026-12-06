@@ -17,6 +17,7 @@
  * 用法：node test/browser-verify.mjs [--keep]
  * 前置：dsh-web 在跑（127.0.0.1:3000）、插件已安装（`bash install.sh`），刷新生效无需重启。
  */
+import { markSessions, cleanupSessions } from './_sessions.mjs'
 import { spawn, execSync } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { rmSync } from 'node:fs'
@@ -25,6 +26,7 @@ import { rmSync } from 'node:fs'
 // 而 waitForCdp() 会静默连上对方的浏览器 → 页面状态不对 → evaluate 莫名超时。
 // 9333 曾被 Hermes 闲鱼工作流的 Chrome 占用（2026-12-06 实测），故改用 9407。
 // 可用 VERIFY_PORT 覆盖；启动前会做占用预检，占用则直接报错退出。
+const SESSION_MARK = markSessions()
 const PORT = Number(process.env.VERIFY_PORT ?? 9407)
 const PROFILE_DIR = process.env.VERIFY_PROFILE ?? '/home/li/harness-test/dsh-remote-keymap/.chrome-profile'
 const BASE = process.env.DSH_BASE ?? 'http://127.0.0.1:3000'

@@ -17,10 +17,12 @@
  * 用法：node test/browser-verify.mjs [--keep]
  * 前置：dsh-web 在跑（127.0.0.1:3000）、插件已安装（`bash install.sh`），刷新生效无需重启。
  */
+import { markSessions, cleanupSessions } from './_sessions.mjs'
 import { spawn, execSync } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { rmSync } from 'node:fs'
 
+const SESSION_MARK = markSessions()
 const PORT = 9339
 const PROFILE_DIR = process.env.VERIFY_PROFILE ?? '/home/li/harness-test/dsh-remote-keymap/.chrome-typecheck'
 const BASE = process.env.DSH_BASE ?? 'http://127.0.0.1:3000'

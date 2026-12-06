@@ -1,6 +1,8 @@
 // 验证：语音结束后自动补标点（结尾已有标点不补；不补=关闭）
+import { markSessions, cleanupSessions } from './_sessions.mjs'
 import { spawn, execSync } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
+const SESSION_MARK = markSessions()
 const PORT = 9406, BASE = 'http://127.0.0.1:3000'
 const TOKEN = execSync('journalctl --user -u dsh-web --no-pager -o cat | grep -oE "token=[A-Za-z0-9_-]+" | tail -1', { encoding: 'utf8' }).trim().split('=')[1]
 const chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', '--window-size=1280,900', `--remote-debugging-port=${PORT}`, '--user-data-dir=/home/li/harness-test/dsh-remote-keymap/.chrome-punct', 'about:blank'], { stdio: 'ignore' })
@@ -65,4 +67,5 @@ await cfg({ autoPunct: '。' })
 console.log(out.join('\n'))
 const pass = out.filter((l) => l.startsWith('✔')).length
 console.log(`\n${pass}/${out.length} 通过`)
+try { const gone = cleanupSessions(SESSION_MARK); if (gone.length) console.log(`已清理本次测试创建的会话 ${gone.length} 个`) } catch {}
 chrome.kill(); process.exit(pass === out.length ? 0 : 1)

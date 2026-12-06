@@ -3,10 +3,12 @@
  * 用 CDP 的 Input.imeSetComposition + Input.insertText 模拟真实输入法上屏。
  * 用法：node test/ime-check.mjs
  */
+import { markSessions, cleanupSessions } from './_sessions.mjs'
 import { spawn, execSync } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { rmSync } from 'node:fs'
 
+const SESSION_MARK = markSessions()
 const PORT = 9343
 const PROFILE = '/home/li/harness-test/dsh-remote-keymap/.chrome-ime'
 const BASE = 'http://127.0.0.1:3000'

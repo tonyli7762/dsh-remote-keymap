@@ -1,6 +1,8 @@
 // 专门验证：OK 键（Enter）能绑成「发送消息」并真的把草稿发出去
+import { markSessions, cleanupSessions } from './_sessions.mjs'
 import { spawn, execSync } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
+const SESSION_MARK = markSessions()
 const PORT = 9388
 const BASE = 'http://127.0.0.1:3000'
 const TOKEN = execSync('journalctl --user -u dsh-web --no-pager -o cat | grep -oE "token=[A-Za-z0-9_-]+" | tail -1', { encoding: 'utf8' }).trim().split('=')[1]
@@ -47,4 +49,5 @@ rec('消息出现在对话里', sentOk === true)
 console.log(out.join('\n'))
 const pass = out.filter((l) => l.startsWith('✔')).length
 console.log(`\n${pass}/${out.length} 通过`)
+try { const gone = cleanupSessions(SESSION_MARK); if (gone.length) console.log(`已清理本次测试创建的会话 ${gone.length} 个`) } catch {}
 chrome.kill(); process.exit(pass === out.length ? 0 : 1)
