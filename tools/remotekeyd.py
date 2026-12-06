@@ -13,7 +13,7 @@
 
 --grab 会用 EVIOCGRAB 把设备独占：系统不再收到这些键（否则返回键仍会退格删字）。
 """
-import argparse, json, os, queue, select, struct, subprocess, sys, threading, time
+import argparse, collections, json, os, queue, select, struct, subprocess, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 EVENT_FMT = 'llHHi'
@@ -44,22 +44,29 @@ LABEL = {158: '返回', 172: '主页', 353: 'OK', 103: '上', 108: '下', 105: '
          152: '电源', 426: '输入源'}
 VOLUME_STEP = {'AudioVolumeUp': '+5%', 'AudioVolumeDown': '-5%'}
 
-subs = set()
+subs = {}          # cid -> Queue（cid 由页面生成，便于自检连接是否还活着）
 subs_lock = threading.Lock()
+SEQ = 0            # 递增序号：页面用它判断有没有漏事件
+BOOT = os.urandom(4).hex()   # 本次进程标识：服务重启后序号归零，页面据此重置
+RING = collections.deque(maxlen=300)   # 最近 300 条，供 /since 补发
 last = {'at': None, 'name': None, 'code': None, 'grabbed': False, 'device': None}
 
 
 def publish(payload):
+    global SEQ
+    SEQ += 1
+    payload = {**payload, 'seq': SEQ, 'boot': BOOT}
     data = json.dumps(payload, ensure_ascii=False)
     with subs_lock:
+        RING.append(payload)
         dead = []
-        for q in subs:
+        for cid, q in subs.items():
             try:
                 q.put_nowait(data)
             except queue.Full:
-                dead.append(q)
-        for q in dead:
-            subs.discard(q)
+                dead.append(cid)
+        for cid in dead:
+            subs.pop(cid, None)
 
 
 def set_volume(spec):
@@ -139,7 +146,29 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path.startswith('/healthz'):
-            body = json.dumps({**last, 'subs': len(subs), 'keys': len(KEYMAP)}, ensure_ascii=False).encode()
+            with subs_lock:
+                cids = list(subs.keys())
+            body = json.dumps({**last, 'subs': len(cids), 'cids': cids, 'seq': SEQ, 'boot': BOOT, 'keys': len(KEYMAP)}, ensure_ascii=False).encode()
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self._cors()
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if self.path.startswith('/since'):
+            from urllib.parse import urlparse, parse_qs
+            qs = parse_qs(urlparse(self.path).query)
+            try:
+                since = int((qs.get('seq') or ['0'])[0])
+            except ValueError:
+                since = 0
+            # 页面带着上一轮的 boot 来问：服务重启过 → 序号归零，从头给
+            if (qs.get('boot') or [''])[0] != BOOT:
+                since = 0
+            with subs_lock:
+                pending = [e for e in RING if e.get('seq', 0) > since]
+            body = json.dumps({'seq': SEQ, 'boot': BOOT, 'events': pending}, ensure_ascii=False).encode()
             self.send_response(200)
             self.send_header('Content-Type', 'application/json; charset=utf-8')
             self.send_header('Content-Length', str(len(body)))
@@ -172,9 +201,11 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(body)
             return
         if self.path.startswith('/events'):
+            from urllib.parse import urlparse, parse_qs
+            cid = (parse_qs(urlparse(self.path).query).get('cid') or [''])[0] or str(id(self))
             q = queue.Queue(maxsize=100)
             with subs_lock:
-                subs.add(q)
+                subs[cid] = q
             self.send_response(200)
             self.send_header('Content-Type', 'text/event-stream; charset=utf-8')
             self.send_header('Cache-Control', 'no-cache')
@@ -195,7 +226,8 @@ class Handler(BaseHTTPRequestHandler):
                 pass
             finally:
                 with subs_lock:
-                    subs.discard(q)
+                    if subs.get(cid) is q:
+                        subs.pop(cid, None)
             return
         self.send_response(404)
         self.send_header('Content-Length', '0')
