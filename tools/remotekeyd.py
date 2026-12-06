@@ -147,6 +147,30 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if self.path.startswith('/push'):
+            # 调试用：GET /push?keyCode=166 —— 假装按了某个键（自测插件链路，无需真遥控器）
+            from urllib.parse import urlparse, parse_qs
+            qs = parse_qs(urlparse(self.path).query)
+            try:
+                kc = int((qs.get('keyCode') or ['0'])[0])
+            except ValueError:
+                kc = 0
+            hit = None
+            for code, (key, cde, kcode) in KEYMAP.items():
+                if kcode == kc:
+                    hit = {'key': key, 'code': cde, 'keyCode': kc, 'label': LABEL.get(code, key), 'raw': code, 'at': time.time()}
+                    break
+            if hit:
+                last['at'] = hit['at']; last['name'] = hit['label']; last['code'] = kc
+                publish(hit)
+            body = json.dumps({'pushed': bool(hit), 'payload': hit}, ensure_ascii=False).encode()
+            self.send_response(200 if hit else 400)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self._cors()
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if self.path.startswith('/events'):
             q = queue.Queue(maxsize=100)
             with subs_lock:
