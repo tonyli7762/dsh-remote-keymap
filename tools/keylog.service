@@ -1,0 +1,12 @@
+[Unit]
+Description=DSH remote keymap key log (127.0.0.1:8940)
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/home/li/.local/bin/node /home/li/harness-test/dsh-remote-keymap/tools/keylog.mjs
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target
