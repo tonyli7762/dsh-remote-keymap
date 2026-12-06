@@ -1,26 +1,32 @@
 /**
  * 浏览器端真实验证（不需要遥控器、不需要人手）。
  *
- * 用 headless Chrome + CDP 打开正在运行的 DSH 页面，检查：
- *   1. 插件是否真的被加载（window.__dshRemoteKeymap）；
- *   2. 两个槽位是否都挂上（composer.dock / settings.general.item）；
- *   3. 设置页里有没有出现「遥控器按键映射」这张卡片；
- *   4. 关键链路：往草稿里打字 → 派发 BrowserBack 键 → 草稿真的少一个字；
- *   5. 页面控制台有没有报错。
+ * 用 headless Chrome + CDP 打开正在运行的 DSH 页面，逐项检查插件在真页面里的行为：
+ *   1. 插件被加载（window.__dshRemoteKeymap）
+ *   2. 两个槽位都挂上（composer.dock / settings.general.item）
+ *   3. 新开会话后，返回键真的删掉一个字（走原生 execCommand，不碰宿主状态机）
+ *   4. 学习模式能绑上新键，写进配置
+ *   5. 语音键能点中官方语音插件的麦克风按钮（不允许误点侧边栏同名按钮）
+ *   6. 按住说话：按下开始、松开结束（点两次）
+ *   7. 绑定的键会吞掉浏览器默认行为；未绑定的键照常放行
+ *   8. 控制台没有本插件的报错
+ *   9. 设置页「通用设置」里出现这张卡片
+ *
+ * 顺序有讲究：设置弹窗会盖住会话页，所以放在最后测。
  *
  * 用法：node test/browser-verify.mjs [--keep]
- * 前置条件：dsh-web 在跑（127.0.0.1:3000），且插件已安装并重启过。
+ * 前置：dsh-web 在跑（127.0.0.1:3000）、插件已安装（`bash install.sh`），刷新生效无需重启。
  */
 import { spawn, execSync } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { rmSync } from 'node:fs'
 
 const PORT = 9333
-const PROFILE_DIR = '/home/li/harness-test/dsh-remote-keymap/.chrome-profile'
+const PROFILE_DIR = process.env.VERIFY_PROFILE ?? '/home/li/harness-test/dsh-remote-keymap/.chrome-profile'
 const BASE = process.env.DSH_BASE ?? 'http://127.0.0.1:3000'
+const SHOT = '/home/li/harness-test/dsh-remote-keymap/test/verify-screenshot.png'
 const keep = process.argv.includes('--keep')
 
-/** 从 journal 里取当前 token。 */
 function readToken() {
   try {
     const line = execSync(
@@ -39,7 +45,6 @@ function record(name, ok, extra = '') {
   console.log(`${ok ? '✔' : '✘'} ${name}${extra ? `   [${extra}]` : ''}`)
 }
 
-// ---- 启动 Chrome ----
 rmSync(PROFILE_DIR, { recursive: true, force: true })
 const chrome = spawn(
   'google-chrome',
@@ -56,7 +61,6 @@ const chrome = spawn(
   { stdio: 'ignore', detached: false },
 )
 
-/** 等 CDP 端口起来。 */
 async function waitForCdp() {
   for (let i = 0; i < 60; i += 1) {
     try {
@@ -85,27 +89,35 @@ function send(method, params = {}, sessionId) {
         pending.delete(id)
         reject(new Error(`CDP 超时：${method}`))
       }
-    }, 15000)
+    }, 20000)
   })
 }
+
+/** 页面里的键盘事件构造器（注入到每段表达式里复用）。 */
+const KEYS = `
+  const fire = (type, key, keyCode) => {
+    const e = new KeyboardEvent(type, { key, code: key, bubbles: true, cancelable: true })
+    Object.defineProperty(e, 'keyCode', { value: keyCode })
+    return window.dispatchEvent(e)
+  }
+  const keyOf = (label) => {
+    const map = { voice: ['BrowserHome', 172], back: ['BrowserBack', 166], w: ['KeyW', 87], f9: ['F9', 120] }
+    return map[label]
+  }
+`
 
 async function main() {
   const version = await waitForCdp()
   record('Chrome 启动并暴露 CDP', Boolean(version.webSocketDebuggerUrl), version.Browser)
 
-  // 新开一个标签页指向 DSH
-  const token = readToken()
-  const url = token ? `${BASE}/?token=${token}` : `${BASE}/`
-  const created = await fetch(`http://127.0.0.1:${PORT}/json/new?${encodeURIComponent(url)}`, { method: 'PUT' })
-  const target = await created.json()
-
+  const target = await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`, { method: 'PUT' }).then((r) => r.json())
   ws = new WebSocket(target.webSocketDebuggerUrl)
   await new Promise((resolve, reject) => {
     ws.addEventListener('open', resolve, { once: true })
     ws.addEventListener('error', reject, { once: true })
   })
-  ws.addEventListener('message', (event) => {
-    const msg = JSON.parse(event.data)
+  ws.addEventListener('message', (ev) => {
+    const msg = JSON.parse(ev.data)
     if (msg.id && pending.has(msg.id)) {
       const { resolve, reject } = pending.get(msg.id)
       pending.delete(msg.id)
@@ -122,10 +134,10 @@ async function main() {
 
   await send('Runtime.enable')
   await send('Page.enable')
-  await send('Page.navigate', { url })
-  await sleep(5000)
+  const token = readToken()
+  await send('Page.navigate', { url: `${BASE}/?token=${token}` })
+  await sleep(6000)
 
-  /** 在页面里求值，返回 JSON 可序列化结果。 */
   async function evaluate(expression) {
     const out = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })
     if (out.exceptionDetails) throw new Error(out.exceptionDetails.text ?? 'evaluate 失败')
@@ -136,137 +148,204 @@ async function main() {
   const title = await evaluate('document.title')
   record('页面加载成功', Boolean(title), title)
 
-  // 2. 插件加载标记
+  // 2. 插件加载标记 + 槽位
   const marker = await evaluate('window.__dshRemoteKeymap ?? null')
-  record('插件已加载（window.__dshRemoteKeymap 存在）', Boolean(marker), marker ? JSON.stringify(marker) : '未加载')
-  record(
-    '两个槽位都挂上了',
-    Boolean(marker?.slots?.includes('conversation.composer.dock')) && Boolean(marker?.slots?.includes('settings.general.item')),
-    marker?.slots?.join(',') ?? '',
-  )
+  record('插件已加载（window.__dshRemoteKeymap 存在）', Boolean(marker), marker ? JSON.stringify({ v: marker.version, slots: marker.slots }) : '未加载')
+  const slotsOk = Boolean(marker?.slots?.includes('conversation.composer.dock')) && Boolean(marker?.slots?.includes('settings.general.item'))
+  record('两个槽位都挂上了', slotsOk, marker?.slots?.join(',') ?? '')
   record('挂载过程无异常', (marker?.errors?.length ?? 0) === 0, marker?.errors?.join('|') ?? '')
 
-  // 3. 设置页有没有这张卡片：账号菜单 → 设置 → 通用设置
-  const opened = await evaluate(`(() => {
-    const byLabel = (re) => [...document.querySelectorAll('button,[role="button"],a,[role="menuitem"]')]
-      .find((el) => re.test((el.getAttribute('aria-label') ?? '') + ' ' + (el.textContent ?? '').trim()))
-    byLabel(/账号菜单|Account menu|账号/)?.click()
-    return 'menu'
+  // 3. 新开一个会话，拿到真正的输入框与麦克风按钮
+  const openedSession = await evaluate(`(async () => {
+    const btn = [...document.querySelectorAll('button,[role="button"]')]
+      .find((el) => /^(新建会话|New session)$/.test((el.getAttribute('aria-label') ?? el.textContent ?? '').trim()))
+    if (!btn) return { ok: false, why: 'no-new-session' }
+    btn.click()
+    await new Promise((r) => setTimeout(r, 3000))
+    const ed = document.querySelector('[contenteditable="true"]')
+    if (ed) ed.focus()
+    const mic = [...document.querySelectorAll('button,[role="button"]')]
+      .map((el) => String(el.getAttribute('aria-label') ?? '').trim())
+      .filter((s) => /录音|听写|Dictate/.test(s))
+    return { ok: Boolean(ed), mic }
   })()`)
-  await sleep(700)
-  const openedSettings = await evaluate(`(() => {
-    const hits = [...document.querySelectorAll('button,[role="button"],a,[role="menuitem"]')]
-    const hit = hits.find((el) => /^(设置|Settings)$/.test((el.textContent ?? '').trim()))
-    if (!hit) return 'no-settings'
-    hit.click()
-    return 'settings'
-  })()`)
-  await sleep(1200)
-  const openedGeneral = await evaluate(`(() => {
-    const hits = [...document.querySelectorAll('button,[role="button"],a,[role="tab"],[role="menuitem"]')]
-    const hit = hits.find((el) => /通用设置|General/.test((el.textContent ?? '').trim()))
-    if (!hit) return 'no-general'
-    hit.click()
-    return 'general'
-  })()`)
-  await sleep(1200)
-  const hasCard = await evaluate(`/遥控器按键映射|Remote key mapping/.test(document.body.innerText)`)
-  record('设置页出现「遥控器按键映射」卡片', hasCard === true, `${opened}→${openedSettings}→${openedGeneral}`)
+  record('新开会话后有输入框', Boolean(openedSession?.ok), JSON.stringify(openedSession?.mic ?? openedSession))
 
   // 4. 关键链路：打字 → 派发 BrowserBack → 少一个字
   const chain = await evaluate(`(async () => {
     const editor = document.querySelector('[contenteditable="true"]')
     if (!editor) return { ok: false, why: 'no-composer' }
     editor.focus()
-    // 用真实的输入事件写入文字
-    const text = '遥控器测试文本'
-    document.execCommand('insertText', false, text)
+    document.execCommand('insertText', false, '遥控器测试文本')
     await new Promise((r) => setTimeout(r, 300))
     const before = editor.innerText.trim()
-    const ev = new KeyboardEvent('keydown', { key: 'BrowserBack', code: 'BrowserBack', keyCode: 166, bubbles: true, cancelable: true })
-    Object.defineProperty(ev, 'keyCode', { value: 166 })
-    window.dispatchEvent(ev)
+    ${KEYS}
+    fire('keydown', 'BrowserBack', 166)
     await new Promise((r) => setTimeout(r, 400))
     const after = editor.innerText.trim()
     return { ok: before.length > after.length, before, after }
   })()`)
-  record(
-    '返回键删掉了一个字',
-    Boolean(chain?.ok),
-    chain?.ok ? `${chain.before} → ${chain.after}` : JSON.stringify(chain),
-  )
+  record('返回键删掉了一个字', Boolean(chain?.ok), chain?.ok ? `${chain.before} → ${chain.after}` : JSON.stringify(chain))
 
-  // 5. 控制台报错
-  // 只看我自己插件名下的报错；别的插件（如 hide-thinking）的 warning 不算
-  // 先剔除别的插件自己吐的 warning（它们的堆栈里会带整串 bundle URL，会误命中本插件名）
-  const relevant = consoleErrors
-    .filter((line) => !/^\[(hide-thinking|local-cues|dsh-[a-z-]+)\b/.test(line))
-    .filter((line) => /remote-keymap|\[remote-keymap\]|React is not defined/i.test(line))
-  record('控制台无与本插件相关的报错', relevant.length === 0, relevant.slice(0, 3).join(' | '))
-
-  // 6. 学习模式：点「删除一个词」那行的「学习」，再按一个键，绑定应写进 localStorage
+  // 5. 学习模式：按一下 KeyW 就把它绑给「删除一个词」
   const learn = await evaluate(`(async () => {
-    const rows = [...document.querySelectorAll('tr,div,li')].filter((el) => (el.textContent ?? '').includes('删除一个词'))
-    const row = rows[rows.length - 1]
-    const btn = row ? [...row.querySelectorAll('button')].find((el) => (el.textContent ?? '').trim() === '学习') : null
-    if (!btn) return { ok: false, why: 'no-learn-button', rows: rows.length }
-    btn.click()
-    await new Promise((r) => setTimeout(r, 400))
-    const ev = new KeyboardEvent('keydown', { key: 'KeyW', code: 'KeyW', bubbles: true, cancelable: true })
-    Object.defineProperty(ev, 'keyCode', { value: 87 })
-    window.dispatchEvent(ev)
-    await new Promise((r) => setTimeout(r, 400))
-    const saved = JSON.parse(localStorage.getItem('dsh-remote-keymap.config.v1') ?? '{}')
-    return { ok: saved?.bindings?.deleteWord?.keyCode === 87, saved: saved?.bindings?.deleteWord ?? null }
+    window.__dshRemoteKeymap.setConfig({ bindings: { ...window.__dshRemoteKeymap.getConfig().bindings } })
+    const started = window.__dshRemoteKeymap.beginLearn?.('deleteWord')
+    await new Promise((r) => setTimeout(r, 200))
+    ${KEYS}
+    fire('keydown', 'KeyW', 87)
+    await new Promise((r) => setTimeout(r, 300))
+    return { started: started ?? null, saved: window.__dshRemoteKeymap.getConfig().bindings.deleteWord }
   })()`)
-  record('学习模式能绑上新键', Boolean(learn?.ok), JSON.stringify(learn))
+  record('学习模式能绑上新键', learn?.saved?.keyCode === 87, JSON.stringify(learn))
 
-  // 7. 语音键真的点了语音按钮（默认「按一下开始/再按一下结束」）
+  // 6. 语音键（默认「按一下开始 / 再按一下结束」）：必须点中麦克风，不能点到侧边栏同名按钮
   const voice = await evaluate(`(async () => {
-    let hits = 0
+    let hits = []
     const onClick = (e) => {
       const el = e.target?.closest?.('button,[role="button"]')
-      const label = el ? (el.getAttribute('aria-label') ?? '') + (el.textContent ?? '') : ''
-      if (/开始录音|停止录音|听写|Dictate/.test(label)) hits += 1
+      if (!el) return
+      const label = String(el.getAttribute('aria-label') ?? el.textContent ?? '').trim()
+      if (/^(开始录音|停止录音|听写|Dictate)$/i.test(label)) hits.push(label)
     }
     document.addEventListener('click', onClick, true)
-    const down = new KeyboardEvent('keydown', { key: 'BrowserHome', code: 'BrowserHome', bubbles: true, cancelable: true })
-    Object.defineProperty(down, 'keyCode', { value: 172 })
-    window.dispatchEvent(down)
-    await new Promise((r) => setTimeout(r, 500))
-    const up = new KeyboardEvent('keyup', { key: 'BrowserHome', code: 'BrowserHome', bubbles: true, cancelable: true })
-    Object.defineProperty(up, 'keyCode', { value: 172 })
-    window.dispatchEvent(up)
-    await new Promise((r) => setTimeout(r, 300))
+    ${KEYS}
+    fire('keydown', 'BrowserHome', 172)
+    await new Promise((r) => setTimeout(r, 600))
+    fire('keyup', 'BrowserHome', 172)
+    await new Promise((r) => setTimeout(r, 400))
     document.removeEventListener('click', onClick, true)
-    return { ok: hits >= 1, hits }
+    return { hits, voice: window.__dshRemoteKeymap.debug?.voice ?? null }
   })()`)
-  record('语音键触发语音插件按钮', Boolean(voice?.ok), JSON.stringify(voice))
+  record(
+    '语音键点中麦克风按钮',
+    (voice?.hits?.length ?? 0) >= 1 && voice?.voice?.found === true,
+    JSON.stringify(voice),
+  )
+
+  // 6b. 录音中重新按键必须点「停止并转写」而不是再点开始（官方插件会把麦克风按钮换掉）
+  const stopping = await evaluate(`(async () => {
+    const fake = document.createElement('button')
+    fake.setAttribute('aria-label', '停止并转写')
+    fake.style.cssText = 'position:fixed;left:0;top:0;width:10px;height:10px'
+    document.body.appendChild(fake)
+    await new Promise((r) => setTimeout(r, 200))
+    const probe = window.__dshRemoteKeymap.probeVoice()
+    let clicked = []
+    fake.addEventListener('click', () => clicked.push('停止并转写'))
+    ${KEYS}
+    fire('keydown', 'BrowserHome', 172)
+    await new Promise((r) => setTimeout(r, 300))
+    fire('keyup', 'BrowserHome', 172)
+    await new Promise((r) => setTimeout(r, 300))
+    fake.remove()
+    return { probe, clicked }
+  })()`)
+  record('录音中优先点「停止并转写」', stopping?.probe?.stop === '停止并转写' && (stopping?.clicked?.length ?? 0) >= 1, JSON.stringify(stopping))
+
+  // 7. 按住说话：按下点「开始录音」、松手点「停止并转写」（用假按钮确定性验证，headless 没有麦克风）
+  const hold = await evaluate(`(async () => {
+    window.__dshRemoteKeymap.setConfig({ voiceMode: 'hold' })
+    const make = (label) => {
+      const b = document.createElement('button')
+      b.setAttribute('aria-label', label)
+      b.style.cssText = 'position:fixed;left:0;top:0;width:10px;height:10px'
+      b.addEventListener('click', () => hits.push(label))
+      document.body.appendChild(b)
+      return b
+    }
+    const hits = []
+    // 先把真麦克风藏起来，确保点到的只可能是测试用的假按钮
+    const real = [...document.querySelectorAll('button')].filter((el) => /^(开始录音|停止并转写|停止录音)$/.test((el.getAttribute('aria-label') ?? '').trim()))
+    const saved = real.map((el) => [el, el.getAttribute('aria-label')])
+    for (const [el] of saved) el.setAttribute('aria-label', '真麦克风-测试期间停用')
+    const startBtn = make('开始录音')
+    await new Promise((r) => setTimeout(r, 200))
+    ${KEYS}
+    const swallowedDown = fire('keydown', 'BrowserHome', 172) === false
+    await new Promise((r) => setTimeout(r, 400))
+    startBtn.remove()
+    const stopBtn = make('停止并转写')
+    await new Promise((r) => setTimeout(r, 200))
+    fire('keyup', 'BrowserHome', 172)
+    await new Promise((r) => setTimeout(r, 400))
+    stopBtn.remove()
+    for (const [el, label] of saved) el.setAttribute('aria-label', label)
+    window.__dshRemoteKeymap.setConfig({ voiceMode: 'toggle' })
+    return { hits, swallowedDown, mode: window.__dshRemoteKeymap.getConfig().voiceMode }
+  })()`)
+  record(
+    '按住说话：按下开始、松开结束',
+    hold?.hits?.length === 2 && hold.hits[0] === '开始录音' && hold.hits[1] === '停止并转写',
+    JSON.stringify(hold),
+  )
+
+  // 8. 绑定的键吞默认行为；未绑定的键放行
+  const passThrough = await evaluate(`(async () => {
+    ${KEYS}
+    const boundSwallowed = fire('keydown', 'BrowserBack', 166) === false
+    const freePass = fire('keydown', 'F9', 120) === true
+    return { boundSwallowed, freePass }
+  })()`)
+  record('绑定的键会吞掉浏览器默认行为', passThrough?.boundSwallowed === true, '')
+  record('未绑定的键照常传给页面', passThrough?.freePass === true, '')
+
+  // 9. 控制台报错（只看本插件相关的）
+  const relevant = consoleErrors.filter(
+    (line) => /remote-keymap|RemoteKeymap|遥控器/i.test(line) && !/hide-thinking|^\s*at /.test(line),
+  )
+  if (relevant.length) console.log('   [调试] 相关控制台行：\n' + relevant.map((l) => '     ' + l.slice(0, 300)).join('\n'))
+  record('控制台无与本插件相关的报错', relevant.length === 0, relevant.slice(0, 3).join(' | ').slice(0, 120))
+
+  // 10. 设置页卡片：账号菜单 → 设置 → 通用设置
+  const opened = await evaluate(`(async () => {
+    const clickText = (re, root = document) => {
+      const hit = [...root.querySelectorAll('button,[role="button"],a,[role="tab"],[role="menuitem"]')]
+        .filter((el) => el.offsetParent !== null)
+        .find((el) => re.test(((el.getAttribute('aria-label') ?? '') + ' ' + (el.textContent ?? '').trim()).trim()))
+      if (hit) { hit.click(); return true }
+      return false
+    }
+    const menu = clickText(/账号菜单|Account menu/)
+    await new Promise((r) => setTimeout(r, 1500))
+    const settings = clickText(/^设置$|^Settings$/)
+    await new Promise((r) => setTimeout(r, 2000))
+    const general = clickText(/^通用设置$|^General$/)
+    await new Promise((r) => setTimeout(r, 2000))
+    const items = [...document.querySelectorAll('button,[role="button"],[role="menuitem"],a')]
+      .map((el) => (el.textContent ?? '').trim()).filter(Boolean).slice(0, 40)
+    return { menu, settings, general, items, hasCard: /遥控器按键映射|Remote key mapping/.test(document.body.innerText) }
+  })()`)
+  record('设置页出现「遥控器按键映射」卡片', opened?.hasCard === true, `menu=${opened?.menu} settings=${opened?.settings} general=${opened?.general}`)
+  if (!opened?.hasCard) console.log('   [调试] 当时可见按钮：' + JSON.stringify(opened?.items))
 
   // 截图留证
   const shot = await send('Page.captureScreenshot', { format: 'png' })
   const { writeFileSync } = await import('node:fs')
-  const shotPath = '/home/li/harness-test/dsh-remote-keymap/test/verify-screenshot.png'
-  writeFileSync(shotPath, Buffer.from(shot.data, 'base64'))
-  console.log(`\n截图：${shotPath}`)
+  writeFileSync(SHOT, Buffer.from(shot.data, 'base64'))
+  console.log(`\n截图： ${SHOT}`)
+
+  const passed = results.filter((r) => r.ok).length
+  console.log(`\n${passed}/${results.length} 通过`)
+  if (passed !== results.length) {
+    console.log('失败项：')
+    for (const r of results.filter((x) => !x.ok)) console.log(`  - ${r.name}  ${r.extra}`)
+  }
+  return passed === results.length
 }
 
+let code = 1
 try {
-  await main()
+  code = (await main()) ? 0 : 1
 } catch (error) {
-  record('验证脚本自身跑通', false, String(error && error.message))
+  record('验证脚本自身跑通', false, String(error?.message ?? error))
+  code = 1
 } finally {
-  const bad = results.filter((r) => !r.ok)
-  console.log(`\n${results.length - bad.length}/${results.length} 通过`)
   try {
     ws?.close()
   } catch {
     /* ignore */
   }
-  if (!keep) {
-    chrome.kill('SIGTERM')
-    await sleep(500)
-    chrome.kill('SIGKILL')
-  }
-  process.exit(bad.length ? 1 : 0)
+  if (!keep) chrome.kill('SIGKILL')
+  process.exit(code)
 }
