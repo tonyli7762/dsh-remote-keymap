@@ -355,9 +355,11 @@ async function main() {
     btn.click()
     await new Promise((r) => setTimeout(r, 500))
     const cfg = window.__dshRemoteKeymap.getConfig()
-    return { ok: !cfg.bindings?.deleteChar || cfg.bindings.deleteChar.key !== 'a', left: Object.keys(cfg.bindings ?? {}).join(','), banner: /打字键/.test(document.body.innerText) }
+    const dup = Object.values(cfg.bindings ?? {}).filter((x) => x && x.key && x.key.length === 1)
+    const btnStill = [...document.querySelectorAll('button')].some((b) => /^清除这些绑定$/.test((b.textContent ?? '').trim()))
+    return { ok: dup.length === 0 && !btnStill, left: Object.keys(cfg.bindings ?? {}).join(','), risky: JSON.stringify(dup), btnStill }
   })()`)
-  record('一键清除冲突后绑定恢复', cleared?.ok === true && cleared?.banner === false, `left=${cleared?.left} banner=${cleared?.banner}`)
+  record('一键清除冲突后绑定恢复', cleared?.ok === true, `left=${cleared?.left} risky=${cleared?.risky} btnStill=${cleared?.btnStill}`)
 
   // 收尾：把配置恢复成默认（避免污染手工测试）
   await evaluate(`(() => { const d = { enabled: true, voiceMode: 'toggle', ignoreRepeat: true, insertText: '你好', voiceSelectors: ['button[aria-label="开始录音"]','button[aria-label="停止并转写"]','button[aria-label="停止录音"]','button[aria-label="听写"]','button[aria-label="Dictate"]','button[aria-label="语音输入"]','[data-voice-input-trigger]'], bindings: { voice: { key: 'BrowserHome', code: '', keyCode: 172 }, deleteChar: { key: 'BrowserBack', code: '', keyCode: 166 } } }; window.__dshRemoteKeymap.setConfig(d); return true })()`)
