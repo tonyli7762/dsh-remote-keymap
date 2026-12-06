@@ -226,16 +226,16 @@ async function main() {
     JSON.stringify(voice),
   )
 
-  // 6b. 录音中重新按键必须点「停止并转写」而不是再点开始（官方插件会把麦克风按钮换掉）
+  // 6b. 录音中重新按键必须点「停止并识别」而不是再点开始（官方插件会把麦克风按钮换掉）
   const stopping = await evaluate(`(async () => {
     const fake = document.createElement('button')
-    fake.setAttribute('aria-label', '停止并转写')
+    fake.setAttribute('aria-label', '停止并识别')
     fake.style.cssText = 'position:fixed;left:0;top:0;width:10px;height:10px'
     document.body.appendChild(fake)
     await new Promise((r) => setTimeout(r, 200))
     const probe = window.__dshRemoteKeymap.probeVoice()
     let clicked = []
-    fake.addEventListener('click', () => clicked.push('停止并转写'))
+    fake.addEventListener('click', () => clicked.push('停止并识别'))
     ${KEYS}
     fire('keydown', 'BrowserHome', 172)
     await new Promise((r) => setTimeout(r, 300))
@@ -244,9 +244,9 @@ async function main() {
     fake.remove()
     return { probe, clicked }
   })()`)
-  record('录音中优先点「停止并转写」', stopping?.probe?.stop === '停止并转写' && (stopping?.clicked?.length ?? 0) >= 1, JSON.stringify(stopping))
+  record('录音中优先点「停止并识别」', stopping?.probe?.stop === '停止并识别' && (stopping?.clicked?.length ?? 0) >= 1, JSON.stringify(stopping))
 
-  // 7. 按住说话：按下点「开始录音」、松手点「停止并转写」（用假按钮确定性验证，headless 没有麦克风）
+  // 7. 按住说话：按下点「开始录音」、松手点「停止并识别」（用假按钮确定性验证，headless 没有麦克风）
   const hold = await evaluate(`(async () => {
     window.__dshRemoteKeymap.setConfig({ voiceMode: 'hold' })
     const make = (label) => {
@@ -259,7 +259,7 @@ async function main() {
     }
     const hits = []
     // 先把真麦克风藏起来，确保点到的只可能是测试用的假按钮
-    const real = [...document.querySelectorAll('button')].filter((el) => /^(开始录音|停止并转写|停止录音)$/.test((el.getAttribute('aria-label') ?? '').trim()))
+    const real = [...document.querySelectorAll('button')].filter((el) => /^(开始录音|停止并识别|停止录音)$/.test((el.getAttribute('aria-label') ?? '').trim()))
     const saved = real.map((el) => [el, el.getAttribute('aria-label')])
     for (const [el] of saved) el.setAttribute('aria-label', '真麦克风-测试期间停用')
     const startBtn = make('开始录音')
@@ -268,7 +268,7 @@ async function main() {
     const swallowedDown = fire('keydown', 'BrowserHome', 172) === false
     await new Promise((r) => setTimeout(r, 400))
     startBtn.remove()
-    const stopBtn = make('停止并转写')
+    const stopBtn = make('停止并识别')
     await new Promise((r) => setTimeout(r, 200))
     fire('keyup', 'BrowserHome', 172)
     await new Promise((r) => setTimeout(r, 400))
@@ -279,7 +279,7 @@ async function main() {
   })()`)
   record(
     '按住说话：按下开始、松开结束',
-    hold?.hits?.length === 2 && hold.hits[0] === '开始录音' && hold.hits[1] === '停止并转写',
+    hold?.hits?.length === 2 && hold.hits[0] === '开始录音' && hold.hits[1] === '停止并识别',
     JSON.stringify(hold),
   )
 
@@ -362,7 +362,7 @@ async function main() {
   record('一键清除冲突后绑定恢复', cleared?.ok === true, `left=${cleared?.left} risky=${cleared?.risky} btnStill=${cleared?.btnStill}`)
 
   // 收尾：把配置恢复成默认（避免污染手工测试）
-  await evaluate(`(() => { const d = { enabled: true, voiceMode: 'toggle', ignoreRepeat: true, insertText: '你好', voiceSelectors: ['button[aria-label="开始录音"]','button[aria-label="停止并转写"]','button[aria-label="停止录音"]','button[aria-label="听写"]','button[aria-label="Dictate"]','button[aria-label="语音输入"]','[data-voice-input-trigger]'], bindings: { voice: { key: 'BrowserHome', code: '', keyCode: 172 }, deleteChar: { key: 'BrowserBack', code: '', keyCode: 166 } } }; window.__dshRemoteKeymap.setConfig(d); return true })()`)
+  await evaluate(`(() => { const d = { enabled: true, voiceMode: 'toggle', ignoreRepeat: true, insertText: '你好', voiceSelectors: ['button[aria-label="开始录音"]','button[aria-label="停止并识别"]','button[aria-label="停止录音"]','button[aria-label="听写"]','button[aria-label="Dictate"]','button[aria-label="语音输入"]','[data-voice-input-trigger]'], bindings: { voice: { key: 'BrowserHome', code: '', keyCode: 172 }, deleteChar: { key: 'BrowserBack', code: '', keyCode: 166 } } }; window.__dshRemoteKeymap.setConfig(d); return true })()`)
   record('测试后配置已复位', true, 'defaults restored')
 
   // 截图留证
