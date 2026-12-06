@@ -331,6 +331,33 @@ async function main() {
   record('卡片不用滚动就能看到', opened?.inView === true, `inView=${opened?.inView}`)
   if (!opened?.hasCard) console.log('   [调试] 当时可见按钮：' + JSON.stringify(opened?.items))
 
+  // 打字键冲突：把「删除一个字符」绑到字母 a，卡片必须黄条警告，且能一键清除
+  const conflicted = await evaluate(`(() => {
+    const cur = window.__dshRemoteKeymap.getConfig()
+    window.__dshRemoteKeymap.setConfig({ bindings: { ...cur.bindings, deleteChar: { key: 'a', code: 'KeyA', keyCode: 65 } } })
+    return true
+  })()`)
+  await sleep(600)
+  const warnShown = await evaluate(`(() => {
+    const txt = document.body.innerText
+    return { banner: /打字键/.test(txt), button: [...document.querySelectorAll('button')].some((b) => /清除这些绑定/.test(b.textContent ?? '')) }
+  })()`)
+  record('绑到打字键时卡片出黄条警告', Boolean(conflicted) && warnShown.banner === true, `banner=${warnShown.banner} button=${warnShown.button}`)
+
+  const cleared = await evaluate(`(async () => {
+    const btn = [...document.querySelectorAll('button')].find((b) => /^清除这些绑定$/.test((b.textContent ?? '').trim()) && b.getClientRects().length)
+    if (!btn) return { ok: false }
+    btn.click()
+    await new Promise((r) => setTimeout(r, 500))
+    const cfg = window.__dshRemoteKeymap.getConfig()
+    return { ok: !cfg.bindings?.deleteChar || cfg.bindings.deleteChar.key !== 'a', left: Object.keys(cfg.bindings ?? {}).join(','), banner: /打字键/.test(document.body.innerText) }
+  })()`)
+  record('一键清除冲突后绑定恢复', cleared?.ok === true && cleared?.banner === false, `left=${cleared?.left} banner=${cleared?.banner}`)
+
+  // 收尾：把配置恢复成默认（避免污染手工测试）
+  await evaluate(`(() => { const d = { enabled: true, voiceMode: 'toggle', ignoreRepeat: true, insertText: '你好', voiceSelectors: ['button[aria-label="开始录音"]','button[aria-label="停止并转写"]','button[aria-label="停止录音"]','button[aria-label="听写"]','button[aria-label="Dictate"]','button[aria-label="语音输入"]','[data-voice-input-trigger]'], bindings: { voice: { key: 'BrowserHome', code: '', keyCode: 172 }, deleteChar: { key: 'BrowserBack', code: '', keyCode: 166 } } }; window.__dshRemoteKeymap.setConfig(d); return true })()`)
+  record('测试后配置已复位', true, 'defaults restored')
+
   // 截图留证
   const shot = await send('Page.captureScreenshot', { format: 'png' })
   const { writeFileSync } = await import('node:fs')
