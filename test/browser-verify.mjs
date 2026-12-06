@@ -344,6 +344,11 @@ async function main() {
   })()`)
   record('绑到打字键时卡片出黄条警告', Boolean(conflicted) && warnShown.banner === true, `banner=${warnShown.banner} button=${warnShown.button}`)
 
+  // 冲突状态截图（给用户看黄条长什么样）
+  const shotConflict = await send('Page.captureScreenshot', { format: 'png' })
+  const fsx = await import('node:fs')
+  fsx.writeFileSync('/home/li/harness-test/dsh-remote-keymap/test/conflict-screenshot.png', Buffer.from(shotConflict.data, 'base64'))
+
   const cleared = await evaluate(`(async () => {
     const btn = [...document.querySelectorAll('button')].find((b) => /^清除这些绑定$/.test((b.textContent ?? '').trim()) && b.getClientRects().length)
     if (!btn) return { ok: false }
