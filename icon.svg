@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="Remote key mapping">
+  <rect x="12.5" y="3.5" width="11" height="29" rx="5.5" fill="none" stroke="#5b6478" stroke-width="2"/>
+  <circle cx="18" cy="10.5" r="2.5" fill="#3b82f6"/>
+  <circle cx="15.7" cy="16.6" r="1.5" fill="#8b93a7"/>
+  <circle cx="20.3" cy="16.6" r="1.5" fill="#8b93a7"/>
+  <circle cx="15.7" cy="20.8" r="1.5" fill="#8b93a7"/>
+  <circle cx="20.3" cy="20.8" r="1.5" fill="#8b93a7"/>
+  <rect x="15.1" y="25" width="5.8" height="2" rx="1" fill="#8b93a7"/>
+</svg>

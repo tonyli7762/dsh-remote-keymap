@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Remote key mapping",
+    "description": "Map remote, gamepad or keypad buttons to actions in the web UI: voice input, delete, send, focus. Every key is configurable."
+  }
+}
