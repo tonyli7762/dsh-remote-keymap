@@ -208,6 +208,9 @@ async function main() {
       const label = String(el.getAttribute('aria-label') ?? el.textContent ?? '').trim()
       if (/^(开始录音|停止录音|听写|Dictate)$/i.test(label)) hits.push(label)
     }
+    const seen = []
+    const spy = (e) => seen.push({ t: e.target?.tagName, cls: String(e.target?.className ?? '').slice(0, 24), lbl: String(e.target?.closest?.('button')?.getAttribute('aria-label') ?? ''), trusted: e.isTrusted, same: e === window.__lastClick })
+    document.addEventListener('click', (e) => { window.__lastClick = e; spy(e) }, true)
     document.addEventListener('click', onClick, true)
     ${KEYS}
     fire('keydown', 'BrowserHome', 172)
@@ -215,7 +218,7 @@ async function main() {
     fire('keyup', 'BrowserHome', 172)
     await new Promise((r) => setTimeout(r, 400))
     document.removeEventListener('click', onClick, true)
-    return { hits, voice: window.__dshRemoteKeymap.debug?.voice ?? null }
+    return { hits, seen, voice: window.__dshRemoteKeymap.debug?.voice ?? null }
   })()`)
   record(
     '语音键点中麦克风按钮',
@@ -314,9 +317,18 @@ async function main() {
     await new Promise((r) => setTimeout(r, 2000))
     const items = [...document.querySelectorAll('button,[role="button"],[role="menuitem"],a')]
       .map((el) => (el.textContent ?? '').trim()).filter(Boolean).slice(0, 40)
-    return { menu, settings, general, items, hasCard: /遥控器按键映射|Remote key mapping/.test(document.body.innerText) }
+    const card = [...document.querySelectorAll('h1,h2,h3,h4,div,span')]
+      .find((el) => /^遥控器按键映射$/.test((el.textContent ?? '').trim()))
+    let inView = null
+    if (card) {
+      const r = card.getBoundingClientRect()
+      inView = r.top >= 0 && r.bottom <= window.innerHeight
+    }
+    return { menu, settings, general, items, inView,
+      hasCard: /遥控器按键映射|Remote key mapping/.test(document.body.innerText) }
   })()`)
   record('设置页出现「遥控器按键映射」卡片', opened?.hasCard === true, `menu=${opened?.menu} settings=${opened?.settings} general=${opened?.general}`)
+  record('卡片不用滚动就能看到', opened?.inView === true, `inView=${opened?.inView}`)
   if (!opened?.hasCard) console.log('   [调试] 当时可见按钮：' + JSON.stringify(opened?.items))
 
   // 截图留证
