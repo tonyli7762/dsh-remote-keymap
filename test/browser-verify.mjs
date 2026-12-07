@@ -288,6 +288,12 @@ async function main() {
     const real = [...document.querySelectorAll('button')].filter((el) => /^(开始录音|停止并识别|停止录音)$/.test((el.getAttribute('aria-label') ?? '').trim()))
     const saved = real.map((el) => [el, el.getAttribute('aria-label')])
     for (const [el] of saved) el.setAttribute('aria-label', '真麦克风-测试期间停用')
+    // headless 没有麦克风，官方插件点一下真麦克风就进「feedback（重新录音）」态，
+    // 插件会把这个中间态当「正在处理」而安静跳过——所以这里要把官方插件的
+    // 状态容器和它的按钮一起藏掉，模拟「干净的空闲态」。
+    const officialState = [...document.querySelectorAll('[data-voice-activity]')]
+    const officialBtns = [...document.querySelectorAll('button')].filter((el) => /^(重新录音|丢弃识别文字|插入文字|取消)$/.test((el.getAttribute('aria-label') ?? '').trim()))
+    for (const el of [...officialState, ...officialBtns]) { el.setAttribute('data-hide-official', '1'); el.style.display = 'none' }
     const startBtn = make('开始录音')
     await new Promise((r) => setTimeout(r, 200))
     ${KEYS}
@@ -300,8 +306,15 @@ async function main() {
     await new Promise((r) => setTimeout(r, 400))
     stopBtn.remove()
     for (const [el, label] of saved) el.setAttribute('aria-label', label)
+    for (const el of document.querySelectorAll('[data-hide-official]')) { el.removeAttribute('data-hide-official'); el.style.display = '' }
     window.__dshRemoteKeymap.setConfig({ voiceMode: 'toggle' })
-    return { hits, swallowedDown, mode: window.__dshRemoteKeymap.getConfig().voiceMode }
+    const dbg = JSON.stringify({
+      runs: (window.__dshRemoteKeymap.debug?.runs ?? []).slice(-3),
+      voice: window.__dshRemoteKeymap.debug?.voice ?? null,
+      probe: window.__dshRemoteKeymap.probeVoice(),
+      labels: [...document.querySelectorAll('button')].map((b) => String(b.getAttribute('aria-label') ?? '').trim()).filter((s) => /录音|停止/.test(s)),
+    })
+    return { hits, swallowedDown, mode: window.__dshRemoteKeymap.getConfig().voiceMode, dbg }
   })()`)
   record(
     '按住说话：按下开始、松开结束',

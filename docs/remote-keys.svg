@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 480" width="344" height="480" role="img" aria-label="遥控器按键对照：正面与右侧面，标注内置按键编号">
+  <style>
+    .body{fill:#1b1d21;stroke:#3c4043;stroke-width:2}
+    .key{fill:#262a31;stroke:#3c4043;stroke-width:1.5}
+    .ring{fill:none;stroke:#3c4043;stroke-width:2}
+    .num{fill:#8ab4f8;font-size:11px;font-weight:700;text-anchor:middle;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+    .name{fill:#9aa0a6;font-size:9.5px;text-anchor:middle}
+    .cap{fill:#c8ccd1;font-size:11px;text-anchor:middle;font-weight:600}
+    .hint{fill:#8b949e;font-size:9px;text-anchor:middle}
+  </style>
+
+  <text class="cap" x="108" y="20">正面</text>
+  <rect class="body" x="26" y="28" width="164" height="440" rx="38"/>
+
+  <!-- 输入源 -->
+  <rect class="key" x="48" y="48" width="42" height="28" rx="9">
+    <title>输入源 · 内置编号 426</title>
+  </rect>
+  <text class="num" x="69" y="67">426</text>
+  <text class="name" x="69" y="88">输入源</text>
+
+  <!-- 电源 -->
+  <circle class="key" cx="152" cy="62" r="17">
+    <title>电源 · 内置编号 152</title>
+  </circle>
+  <text class="num" x="152" y="66">152</text>
+  <text class="name" x="152" y="93">电源</text>
+
+  <!-- 方向键 + OK -->
+  <circle class="ring" cx="108" cy="182" r="60"/>
+  <text class="num" x="108" y="132">103</text>
+  <text class="num" x="108" y="240">108</text>
+  <text class="num" x="52" y="186">105</text>
+  <text class="num" x="164" y="186">106</text>
+  <circle class="key" cx="108" cy="182" r="26">
+    <title>OK · 内置编号 353</title>
+  </circle>
+  <text class="num" x="108" y="186">353</text>
+
+  <!-- 返回 / 语音 / 主页 -->
+  <circle class="key" cx="64" cy="286" r="19">
+    <title>返回 · 内置编号 158</title>
+  </circle>
+  <text class="num" x="64" y="290">158</text>
+  <text class="name" x="64" y="318">返回</text>
+
+  <circle class="key" cx="108" cy="286" r="19">
+    <title>语音键 · 不发键盘事件，只能用别的键代替</title>
+  </circle>
+  <text class="num" x="108" y="290">—</text>
+  <text class="name" x="108" y="318">语音</text>
+
+  <circle class="key" cx="152" cy="286" r="19">
+    <title>主页 · 内置编号 172</title>
+  </circle>
+  <text class="num" x="152" y="290">172</text>
+  <text class="name" x="152" y="318">主页</text>
+
+  <!-- YouTube / NETFLIX -->
+  <rect class="key" x="44" y="392" width="44" height="26" rx="8">
+    <title>YouTube · 内置编号 588</title>
+  </rect>
+  <text class="num" x="66" y="410">588</text>
+  <text class="name" x="66" y="432">YouTube</text>
+
+  <rect class="key" x="128" y="392" width="44" height="26" rx="8">
+    <title>NETFLIX · 内置编号 589</title>
+  </rect>
+  <text class="num" x="150" y="410">589</text>
+  <text class="name" x="150" y="432">NETFLIX</text>
+
+  <!-- 右侧面 -->
+  <text class="cap" x="268" y="20">右侧面</text>
+  <rect class="body" x="242" y="28" width="52" height="440" rx="26"/>
+
+  <rect class="key" x="251" y="92" width="34" height="34" rx="10">
+    <title>静音 · 内置编号 113</title>
+  </rect>
+  <text class="num" x="268" y="114">113</text>
+  <text class="name" x="310" y="112" style="text-anchor:start">静音</text>
+
+  <rect class="key" x="251" y="146" width="34" height="58" rx="12">
+    <title>音量加 · 内置编号 115</title>
+  </rect>
+  <text class="num" x="268" y="180">115</text>
+  <text class="name" x="310" y="179" style="text-anchor:start">音量+</text>
+
+  <rect class="key" x="251" y="212" width="34" height="58" rx="12">
+    <title>音量减 · 内置编号 114</title>
+  </rect>
+  <text class="num" x="268" y="246">114</text>
+  <text class="name" x="310" y="245" style="text-anchor:start">音量−</text>
+
+</svg>
