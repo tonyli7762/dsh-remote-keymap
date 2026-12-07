@@ -31,6 +31,9 @@ new Function('window', 'require', 'document', src)(globalThis.window, (n) => (n 
   querySelectorAll: () => [],
   head: { appendChild() {} },
   body: { appendChild() {} },
+  // 第二处假 document（工厂函数初始化用），同样补监听方法
+  addEventListener() {},
+  removeEventListener() {},
 })
 
 const { signatureOf, sameSignature, labelOf, computeDelete, DEFAULT_CONFIG, ACTIONS } = mod.__test
@@ -82,6 +85,9 @@ const fakeDocument = {
   body: { appendChild() {} },
   querySelector: () => null,
   querySelectorAll: () => [],
+  // 插件在 apply() 里挂了 visibilitychange 监听（迟到的语音转写补标点），这里补上最小实现
+  addEventListener() {},
+  removeEventListener() {},
 }
 globalThis.document = fakeDocument
 const before = results.length
