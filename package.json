@@ -1,6 +1,6 @@
 {
   "name": "dsh-remote-keymap",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "把遥控器、手柄、小键盘的按键映射成网页里的动作：语音输入、删字、发送、换行、滚动……每个键都能自定义，支持按住说话，也支持方向键调节电脑音量。",
   "type": "module",
   "main": "lib/index.js",
