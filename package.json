@@ -16,8 +16,12 @@
   },
   "files": [
     "lib",
+    "!lib/*.bak-*",
     "locale",
     "tools",
+    "!tools/__pycache__/**",
+    "!tools/*.jsonl",
+    "!**/__pycache__/**",
     "icon.svg",
     "README.md"
   ],

@@ -58,14 +58,21 @@ await ev(`(() => {
   return 1
 })()`)
 await sleep(600)
-// 只截我们的卡片
+// 只截我们的卡片：设置页的滚动容器会把卡片顶部吃掉，所以克隆一份放到 body 顶部单独截，
+// 这样从标题第一个像素到最后一个像素都在图里（克隆不带走事件，截图够用）。
 const box = await ev(`(() => {
   const h = [...document.querySelectorAll('h3')].find((el) => el.textContent.includes('遥控器'))
-  if (!h) return null
-  const sec = h.closest('section') ?? h.parentElement
-  sec.scrollIntoView({ block: 'start' })
-  const r = sec.getBoundingClientRect()
-  return { x: Math.max(0, r.x), y: Math.max(0, r.y), w: r.width, h: r.height }
+  const sec = h?.closest('section') ?? h?.parentElement
+  if (!sec) return null
+  document.getElementById('__shot')?.remove()
+  const wrap = document.createElement('div')
+  wrap.id = '__shot'
+  wrap.style.cssText = 'position:absolute;left:0;top:0;width:760px;padding:16px;background:var(--dsw-alias-bg-base);z-index:99999'
+  wrap.appendChild(sec.cloneNode(true))
+  document.body.appendChild(wrap)
+  window.scrollTo(0, 0)
+  const r = wrap.getBoundingClientRect()
+  return { x: 0, y: 0, w: Math.ceil(r.width), h: Math.ceil(r.height) }
 })()`)
 console.log('卡片尺寸：', JSON.stringify(box))
 if (LIGHT) await goLight()
@@ -79,31 +86,17 @@ const out = `/home/li/harness-test/dsh-remote-keymap/test/settings-card${LIGHT ?
 writeFileSync(out, Buffer.from(shot.data, 'base64'))
 console.log('已保存', out)
 
-// 再来一张「整卡」的截图：把视口撑到 2600 高，滚到卡片顶部后截视口，
-// 这样三步徽标和琥珀色扫描框一定在最上面（clip 版会被滚动位置截掉头部）
-await send('Emulation.setDeviceMetricsOverride', { width: 900, height: 2600, deviceScaleFactor: 1, mobile: false })
-await ev(`(() => {
-  const h = [...document.querySelectorAll('h3')].find((el) => el.textContent.includes('遥控器'))
-  const sec = h?.closest('section')
-  if (!sec) return 0
-  const top = sec.getBoundingClientRect().top + window.scrollY - 6
-  window.scrollTo(0, Math.max(0, top))
-  return 1
-})()`)
-await sleep(500)
-const topShot = await send('Page.captureScreenshot', { format: 'png' })
-const outTop = `/home/li/harness-test/dsh-remote-keymap/test/settings-card-top${LIGHT ? '-light' : ''}.png`
-writeFileSync(outTop, Buffer.from(topShot.data, 'base64'))
-console.log('已保存', outTop)
-console.log('主题确认：', await ev(`JSON.stringify({ds:document.documentElement.dataset.dsThemeSource, bgBase:getComputedStyle(document.documentElement).getPropertyValue('--dsw-alias-bg-base').trim(), bodyBg:getComputedStyle(document.body).backgroundColor})`))
-
-// 顺便把卡片的文字结构打出来（看有几块、每块几行）
-console.log('--- 卡片文本 ---')
-console.log(await ev(`(() => {
-  const h = [...document.querySelectorAll('h3')].find((el) => el.textContent.includes('遥控器'))
-  const sec = h?.closest('section') ?? h?.parentElement
-  return sec ? sec.innerText : '(找不到卡片)'
-})()`))
+// 头部特写：只要前 900px，方便看清三步徽标和琥珀色扫描框
+if (box) {
+  const headShot = await send('Page.captureScreenshot', {
+    format: 'png',
+    captureBeyondViewport: true,
+    clip: { x: 0, y: 0, width: box.w, height: Math.min(box.h, 900), scale: 1 },
+  })
+  const outHead = `/home/li/harness-test/dsh-remote-keymap/test/settings-card-head${LIGHT ? '-light' : ''}.png`
+  writeFileSync(outHead, Buffer.from(headShot.data, 'base64'))
+  console.log('已保存', outHead)
+}
 
 ws.close(); chrome.kill('SIGKILL')
 try { const gone = cleanupSessions(SESSION_MARK); if (gone.length) console.log('清理会话：', gone.length) } catch {}
