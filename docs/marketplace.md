@@ -55,11 +55,11 @@
 | 部分 | 形态 | Linux | macOS | Windows | 说明 |
 |---|---|---|---|---|---|
 | 按键映射本体（`lib/client.js`） | 纯浏览器 JS，跑在 DSH 网页端 / 桌面端的渲染进程里 | ✅ | ✅ | ✅ | 不碰系统 API。来源选「浏览器」时，靠的是浏览器自带的 `BrowserHome` / `BrowserBack` 这类键名，**三个系统一样能用** |
-| `remotekeyd` 本地服务（`tools/remotekeyd.py`） | 直接读 `/dev/input/event*`（evdev） | ✅ | ❌ | ❌ | 只有它能抓到「被输入法吞掉的键」和鼠标/手柄事件。macOS 要 IOKit，Windows 要 RawInput/HID，**目前都没写** |
+| `remotekeyd` 本地服务（`tools/remotekeyd.py`） | 直接读 `/dev/input/event*`（evdev） | ✅ | ❌ | ❌ | 只有它能抓到「被输入法吞掉的键」。macOS 要 IOKit，Windows 要 RawInput/HID，**目前都没写** |
 
 所以现在的准确说法是：
 
-- **「浏览器」来源：三平台都能装、都能用**（前提是遥控器/小键盘在系统里被认成键盘，Windows 上表现为多媒体键/浏览器键）。
+- **「浏览器」来源：三平台都能装、都能用**（前提是遥控器在系统里被认成键盘，Windows 上表现为多媒体键/浏览器键）。
 - **「本机服务」来源：仅 Linux**。macOS / Windows 上这一档会连不上 `127.0.0.1:8941`，
   面板里会提示服务未启动——功能降级，不会崩。
 - **Win / macOS 是按代码推断，未在真机验证**；上架文案不要写「三平台已验证」。
@@ -93,11 +93,11 @@
 
 **一句话（英文，清单必填，单行、句号结尾）**
 
-> Map a TV remote, gamepad or keypad to DeepSeek Harness actions — dictate, delete a character, send, newline, scroll — with per-key rebinding and a voice key that works as a real state machine.
+> Use your Google TV remote in the DeepSeek Harness web UI to dictate, send, insert a newline and delete text — without touching the keyboard, with every key rebindable.
 
 **一句话（中文）**
 
-> 把电视遥控器、手柄或小键盘的按键映射成 DeepSeek Harness 里的动作：语音输入、删字、发送、换行、滚动，每个键都能自定义，语音键按第二次就结束并识别。
+> 用谷歌遥控器在 DeepSeek Harness 网页里说话、发送、换行、删字——少打字。每个键都能自己指定，语音键按第二次就结束并识别。
 
 **分类**：`remote`（Remote & Mobile 远程与移动端）
 
@@ -134,8 +134,8 @@ url: https://github.com/<owner>/dsh-remote-keymap
 name: <owner>/dsh-remote-keymap
 category: remote
 description:
-  en: Map a TV remote, gamepad or keypad to DeepSeek Harness actions — dictate, delete a character, send, newline, scroll — with per-key rebinding and a voice key that works as a real state machine.
-  zh: 把电视遥控器、手柄或小键盘的按键映射成 DeepSeek Harness 里的动作：语音输入、删字、发送、换行、滚动，每个键都能自定义，语音键按第二次就结束并识别。
+  en: 'Use your Google TV remote in the DeepSeek Harness web UI to dictate, send, insert a newline and delete text — without touching the keyboard, with every key rebindable.'
+  zh: '用谷歌遥控器在 DeepSeek Harness 网页里说话、发送、换行、删字——少打字。每个键都能自己指定，语音键按第二次就结束并识别。'
 icon: https://raw.githubusercontent.com/<owner>/dsh-remote-keymap/main/assets/icon-180.png
 ```
 

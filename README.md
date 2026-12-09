@@ -1,23 +1,26 @@
 # 谷歌遥控器语音输入（dsh-remote-keymap）
 
-把遥控器、手柄、小键盘、蓝牙小遥控上的按键，映射成 DeepSeek Harness 网页里的动作：
-**语音输入、删字、发送、换行、聚焦输入框、翻消息……** 每个键都能自己指定，还能选「按住说话」还是「按一下开始、再按一下结束」。
+用**谷歌遥控器**（Chromecast / Google TV）在 DeepSeek Harness 网页里**说话、发送、换行、删字**——
+不用碰键盘，少打很多字。
 
-> 为什么需要它：电视遥控器上的「语音键」在电脑上根本不会产生键盘事件（它走蓝牙专有通道），
-> 而返回键、主页键、方向环这些**是会发键盘事件的**——把它们接过来，就能一边躺着一边用网页里的麦克风说话、删改文字。
+> 为什么需要它：遥控器上的「语音键」在电脑上**不会产生键盘事件**（它走蓝牙专有通道），
+> 但**主页键、返回键、方向环这些是会发键盘事件的**——把它们接过来，就能一边躺着，
+> 一边用网页里的麦克风说话、删改文字、发出消息。
 
 ---
 
 ## 功能
 
-| 动作 | 说明 |
-|---|---|
-| 语音输入 | 点一下网页里的「开始录音」按钮，等于用鼠标点了它（**需官方语音组件已启用**，见下方「已知限制」） |
-| 删除一个字符 / 一个词 / 清空整段 | 原生编辑命令，走真实输入事件，不会把 `@文件` 变成纯文字 |
-| 发送消息 / 换行 | 发送走官方提交接口 |
-| 复制草稿 / 聚焦输入框 | 快捷操作 |
-| 插入一段文本 | 一键塞常用短语 |
-| 消息区向上 / 向下翻 | 长回答不用摸鼠标滚轮 |
+**日常就用这四个**（默认已绑好两个）：
+
+| 动作 | 默认绑定 | 说明 |
+|---|---|---|
+| 语音输入 | **主页键** | 点一下网页里的「开始录音」按钮，等于用鼠标点了它（**需官方语音组件已启用**，见下方「已知限制」） |
+| 删除一个字符 / 一个词 | **返回键** | 原生编辑命令，走真实输入事件，不会把 `@文件` 变成纯文字 |
+| 发送消息 | 自选 | 发送走官方提交接口 |
+| 换行 | 自选 | 在输入框里插一个换行（不是发送） |
+
+其余动作（清空整段、复制草稿、聚焦输入框、插入一段文本、消息区上下翻）也都留着，按需要自己绑。
 
 - **学习式绑定**：设置页点「学习」→ 按一下那个键 → 立刻绑定，不用记键码。
 - **两种语音键行为**：按住说话（松开结束）／按一下开始、再按一下结束。
@@ -147,10 +150,12 @@ bash uninstall.sh           # 卸载
 
 ## English
 
-Map buttons on a TV remote, gamepad or Bluetooth keypad to actions in the DeepSeek Harness web UI:
-voice input, delete, send, newline, focus, scroll. Every key is user-assignable via a *Learn* button,
-and the voice key can be push-to-talk or toggle. The remote's dedicated voice key does not emit HID
-key events, so bind another button for dictation instead. Bindings live in `localStorage`.
+Use your **Google TV remote** (Chromecast / Google TV) in the DeepSeek Harness web UI to
+**dictate, send, insert a newline and delete text** — without touching the keyboard.
+
+> Why: the remote's dedicated voice button does not emit HID key events, but its **Home, Back and
+> D-pad keys do**. Bind those and you can talk, edit and send while lying on the sofa.
+> Every key is user-assignable via a *Learn* button. Bindings live in `localStorage`.
 
 MIT.
 

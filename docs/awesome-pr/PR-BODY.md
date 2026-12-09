@@ -9,13 +9,13 @@ Add tonyli7762/dsh-remote-keymap
 ## 正文
 
 ```markdown
-Adds `dsh-remote-keymap` — map a TV remote, gamepad or keypad to DeepSeek Harness actions.
+Adds `dsh-remote-keymap` — use your Google TV remote in the DeepSeek Harness web UI without touching the keyboard.
 
 **What it does**
 
-Fifteen actions are mappable to any key: dictate, delete a character, delete a word, clear the draft, send, newline, copy the draft, focus the input, insert a snippet, move the cursor by a character or a word in either direction, and scroll the message area. Bindings live in the plugin's own settings panel, so switching remotes only means re-binding, not changing code.
+Bind the remote's keys to the four actions you actually use: **dictate, send, insert a newline, delete a character or word**. The plugin ships fifteen actions in total (clear the draft, copy it, focus the input, insert a snippet, move the cursor, scroll the message area), all rebindable from a settings panel with a *Learn* button, so no key codes have to be memorised.
 
-Two key sources are supported. The browser can read key events directly — zero install, works on every platform. On Linux a local service (`remotekeyd`) reads evdev, which recovers keys the input method swallows (the browser only ever sees `Process/229`) and lets the direction keys drive system volume.
+Two key sources are supported. The browser can read key events directly — zero install, works on every platform. On Linux a local service (`remotekeyd`) reads evdev, which recovers keys the input method swallows (the browser only ever sees `Process/229`).
 
 The voice key is a state machine, not a button: idle starts a recording, recording stops and transcribes, transcribing is skipped silently, and a failure retries the recording. It reads the official voice plugin's `[data-voice-activity]` phase instead of guessing at button labels.
 
