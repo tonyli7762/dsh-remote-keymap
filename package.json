@@ -29,6 +29,7 @@
     "!**/__pycache__/**",
     "!**/*.bak-*",
     "icon.svg",
+    "!*.bak-*",
     "README.md"
   ],
   "license": "MIT",
