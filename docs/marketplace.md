@@ -154,4 +154,4 @@ icon: https://raw.githubusercontent.com/<owner>/dsh-remote-keymap/main/assets/ic
 | 4 | 提 PR 到 `awesome-dsh-plugin` | 需要 1–3 完成 |
 | 5 | （可选）`dsh plugin --profile web add dshmarket` 自测市场里能否搜到 | 本机已装市场，可直接验 |
 
-**当前包状态**：`npm pack --dry-run` → 11 个文件、133.7 kB（已排除 `lib/*.bak-*`、`tools/__pycache__`、`tools/keylog.jsonl`）。
+**当前包状态**：`npm pack --dry-run` → 13 个文件、151.5 kB（已排除 `*/*.bak-*`、`bin/build-*.mjs`、`tools/__pycache__`、`tools/keylog.jsonl`）。
