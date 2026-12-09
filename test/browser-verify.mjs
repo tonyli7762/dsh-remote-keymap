@@ -357,16 +357,16 @@ async function main() {
     const items = [...document.querySelectorAll('button,[role="button"],[role="menuitem"],a')]
       .map((el) => (el.textContent ?? '').trim()).filter(Boolean).slice(0, 40)
     const card = [...document.querySelectorAll('h1,h2,h3,h4,div,span')]
-      .find((el) => /^遥控器按键映射$/.test((el.textContent ?? '').trim()))
+      .find((el) => /^谷歌遥控器语音输入$/.test((el.textContent ?? '').trim()))
     let inView = null
     if (card) {
       const r = card.getBoundingClientRect()
       inView = r.top >= 0 && r.bottom <= window.innerHeight
     }
     return { menu, settings, general, items, inView,
-      hasCard: /遥控器按键映射|Remote key mapping/.test(document.body.innerText) }
+      hasCard: /谷歌遥控器语音输入|Google TV remote voice input/.test(document.body.innerText) }
   })()`)
-  record('设置页出现「遥控器按键映射」卡片', opened?.hasCard === true, `menu=${opened?.menu} settings=${opened?.settings} general=${opened?.general}`)
+  record('设置页出现「谷歌遥控器语音输入」卡片', opened?.hasCard === true, `menu=${opened?.menu} settings=${opened?.settings} general=${opened?.general}`)
   record('卡片不用滚动就能看到', opened?.inView === true, `inView=${opened?.inView}`)
   if (!opened?.hasCard) console.log('   [调试] 当时可见按钮：' + JSON.stringify(opened?.items))
 
