@@ -1,0 +1,7 @@
+url: https://github.com/tonyli7762/dsh-remote-keymap
+name: tonyli7762/dsh-remote-keymap
+category: remote
+description:
+  en: 'Map a TV remote, gamepad or keypad to DeepSeek Harness actions — dictate, delete a character, send, newline, scroll, adjust system volume — with per-key rebinding and a voice key that works as a real state machine.'
+  zh: '把电视遥控器、手柄或小键盘的按键映射成 DeepSeek Harness 里的动作：语音输入、删字、发送、换行、滚动、调系统音量，每个键都能自定义，语音键按第二次就结束并识别。'
+icon: https://raw.githubusercontent.com/tonyli7762/dsh-remote-keymap/main/assets/icon-180.png
