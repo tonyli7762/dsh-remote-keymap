@@ -12,7 +12,7 @@
 
 | 动作 | 说明 |
 |---|---|
-| 语音输入 | 点一下网页里的「开始录音」按钮，等于用鼠标点了它 |
+| 语音输入 | 点一下网页里的「开始录音」按钮，等于用鼠标点了它（**需官方语音组件已启用**，见下方「已知限制」） |
 | 删除一个字符 / 一个词 / 清空整段 | 原生编辑命令，走真实输入事件，不会把 `@文件` 变成纯文字 |
 | 发送消息 / 换行 | 发送走官方提交接口 |
 | 复制草稿 / 聚焦输入框 | 快捷操作 |
@@ -93,6 +93,41 @@
 - 方向键、音量键建议留空：方向键绑了会让输入框里的光标乱跑，音量键绑了会和系统音量打架。
 - 映射存在浏览器本地（`localStorage`），换浏览器/清缓存会丢，需要重新学一遍。
 
+### ⚠️ 语音功能的前提：官方「语音输入」组件必须已启用
+
+本插件的「语音输入」动作做的是**点击页面上的麦克风按钮**。如果那个按钮根本不存在，按了会提示「没找到，换个选择器」。
+
+麦克风按钮由 DSH 官方的 **语音输入 Bundle** 提供，不在本插件里：
+
+| 端 | 现状 | 怎么办 |
+|---|---|---|
+| 网页端 | 一般已具备 | 若没有 → 侧栏 **插件 → 官方 → 语音输入** → 启用 → 下载并准备模型（约 240MB） |
+| **桌面端（Electron）** | **默认没有，且插件管理里常常看不到「语音输入」这一项** | 见下方「桌面端语音怎么补上」 |
+
+**桌面端语音怎么补上**（官方组件没被启用时的修法，已在本机实测通过）：
+
+桌面端的 profile 里，这个 bundle 必须**同时**出现在两个地方，只加一处不生效：
+
+```jsonc
+// ~/.dsh/profiles/desktop/package.json
+"dependencies": {
+  "@deepseek-ai/dsh-experimental-voice-input-bundle": "0.2.2-rc.1"   // ← 没有这行，插件管理看不到它
+},
+"dsh": { "profile": { "bundles": [
+  "@deepseek-ai/dsh-experimental-voice-input-bundle"                   // ← 没有这行，不生效
+] } }
+```
+
+然后在桌面端 profile 目录里 `pnpm add "@deepseek-ai/dsh-experimental-voice-input-bundle@<与你的 dsh 同 rc 号的版本>"`，
+重启桌面端。
+
+- ⛔ **版本号要对齐你桌面端内置的 dsh**（桌面端 app.asar 里能看到 `dshVersion`）。装错会被 DSH **静默禁用**，
+  界面照样没有麦克风，只在 `~/.dsh/logs/desktop-next.log` 里留一行 `disabling profile plugin row "speech-to-text"`。
+- ⛔ **别直接 `pnpm add` 裸包名**：npm 的 `latest` 标签指向很老的版本，要显式写 rc 号。
+- 桌面端后端**不归 systemd 管**：`systemctl --user stop dsh-desktop-next` 之后 Electron 进程还活着，
+  要再 `kill -TERM <Electron 主进程 PID>`，否则改依赖时可能挂死。
+- 麦克风授权按「来源」记录，桌面端页面地址带**随机端口**，端口一变就要重新点一次「允许」。
+
 ## 截图
 
 | 设置卡片 | 冲突提示 |
@@ -119,19 +154,32 @@ key events, so bind another button for dictation instead. Bindings live in `loca
 
 MIT.
 
+## 各平台能用哪些功能
+
+| 功能 | Linux | Windows | macOS |
+|---|---|---|---|
+| 插件本体（设置页、按键绑定、页面按钮面板） | ✅ | ✅ | ✅ |
+| **本机服务模式**（`remotekeyd` 直读 `/dev/input`） | ✅ **只有 Linux** | ❌ | ❌ |
+| 语音键 / 音量键 / Hold 的真实按键信号 | ✅ | ❌ 无信号源 | ❌ 无信号源 |
+
+- 插件本体是纯浏览器 JS（Win/macOS 可装可开设置页，**未在真机验证**）；`remotekeyd` 依赖 Linux 的
+  `/dev/input`，Windows 是 RawInput、macOS 是 IOKit，没有对应实现。
+- 非 Linux 上，「语音输入」这类动作**仍然可用**（点页面上的麦克风按钮），只是**读不到遥控器的真实按键** ——
+  换句话说：能映射，但遥控器按下去电脑收不到信号。
+
 ## 两种按键来源（重要）
 
 | 模式 | 说明 | 适合 |
 |---|---|---|
 | 浏览器（默认） | 插件直接听浏览器 keydown。免安装，但**输入法会把多数遥控器键吃掉**（只报 `Process`/229），返回键在英文态会变成 `Backspace` 去删字 | 上架市场给别人用 |
-| 本机服务 | `tools/remotekeyd.py` 直接读 `/dev/input/event15` 并用 `EVIOCGRAB` 独占，键名永远准确、不受输入法影响；音量的两个键由它调 `pactl` | 自己这台机器 |
+| 本机服务 | `tools/remotekeyd.py` 直接读 `/dev/input/event*`（**自动按设备名发现，不写死编号**）并用 `EVIOCGRAB` 独占，键名永远准确、不受输入法影响；音量的两个键由它调 `pactl` | 自己这台机器 |
 
 装本机服务（一次性，脚本会自己写 systemd 单元）：
 
 ```bash
 sudo usermod -aG input "$USER"          # 读 /dev/input 需要 input 组，之后重新登录
 bash tools/install-daemon.sh --grab      # 装好并启动
-curl -s http://127.0.0.1:8941/healthz    # {"grabbed":true,"device":"/dev/input/event15"}
+curl -s http://127.0.0.1:8941/healthz    # {"grabbed":true,"device":"/dev/input/event13"}   ← 编号会随插拔变，别写死
 ```
 
 > 不需要独占设备就去掉 `--grab`：按键仍会传给系统（能用，但可能触发系统默认行为）。

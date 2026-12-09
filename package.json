@@ -1,6 +1,6 @@
 {
   "name": "dsh-remote-keymap",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "把遥控器、手柄、小键盘的按键映射成网页里的动作：语音输入、删字、发送、换行、滚动……每个键都能自定义，支持按住说话，也支持方向键调节电脑音量。",
   "type": "module",
   "main": "lib/index.js",
@@ -15,13 +15,18 @@
     "./package.json": "./package.json"
   },
   "files": [
+    "LICENSE",
+    "bin",
+    "!bin/build-*.mjs",
     "lib",
     "!lib/*.bak-*",
     "locale",
     "tools",
+    "!tools/*.bak-*",
     "!tools/__pycache__/**",
     "!tools/*.jsonl",
     "!**/__pycache__/**",
+    "!**/*.bak-*",
     "icon.svg",
     "README.md"
   ],
@@ -45,9 +50,17 @@
     }
   },
   "icon": "./icon.svg",
-  "homepage": "https://github.com/li/dsh-remote-keymap",
+  "homepage": "https://github.com/tonyli7762/dsh-remote-keymap",
   "repository": {
     "type": "git",
-    "url": "https://github.com/li/dsh-remote-keymap.git"
-  }
+    "url": "https://github.com/tonyli7762/dsh-remote-keymap.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tonyli7762/dsh-remote-keymap/issues"
+  },
+  "author": "tonyli7762",
+  "bin": {
+    "dsh-remote-keymap-install-daemon": "bin/install-daemon.mjs"
+  },
+  "scripts": {}
 }
