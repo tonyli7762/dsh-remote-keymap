@@ -2,7 +2,8 @@
 tools/keylog.jsonl
 tools/__pycache__/
 test/*.png
+!test/verify-screenshot.png
+!test/conflict-screenshot.png
 node_modules/
-tools/keylog.jsonl
 
 *.bak-*

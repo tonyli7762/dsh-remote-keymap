@@ -132,7 +132,7 @@
 
 | 设置卡片 | 冲突提示 |
 |---|---|
-| ![卡片](https://raw.githubusercontent.com/OWNER/dsh-remote-keymap/main/test/verify-screenshot.png) | ![冲突](https://raw.githubusercontent.com/OWNER/dsh-remote-keymap/main/test/conflict-screenshot.png) |
+| ![卡片](https://raw.githubusercontent.com/tonyli7762/dsh-remote-keymap/main/test/verify-screenshot.png) | ![冲突](https://raw.githubusercontent.com/tonyli7762/dsh-remote-keymap/main/test/conflict-screenshot.png) |
 
 ## 开发
 
