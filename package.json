@@ -53,7 +53,7 @@
   "homepage": "https://github.com/tonyli7762/dsh-remote-keymap",
   "repository": {
     "type": "git",
-    "url": "https://github.com/tonyli7762/dsh-remote-keymap.git"
+    "url": "git+https://github.com/tonyli7762/dsh-remote-keymap.git"
   },
   "bugs": {
     "url": "https://github.com/tonyli7762/dsh-remote-keymap/issues"
