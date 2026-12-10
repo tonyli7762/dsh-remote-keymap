@@ -2,6 +2,8 @@
  * 真实页面验证：连续语音输入的「分段编号」能不能真的写进 Lexical 编辑器。
  *
  * ⛔ 铁律（见 RULES 第二十二课）：本脚本**不点「新会话」**、**不点「发送」**。
+ * 说明：这里验证的是「拆行 / 编号 / 清水词」三个原语在真实 Lexical 上的行为；
+ *      「按遥控器说两段话」的完整链路必须由用户在真机上过一遍（无法用脚本伪造麦克风输入）。
  *    它只在一个**已经打开**的会话的输入框里写文字、读文字。
  *    写完把草稿清回原样（恢复原文本），不触发任何提交。
  *
@@ -284,6 +286,80 @@ try {
   record('幂等：再跑一次不重复加编号', numbered?.idempotent === true, String(numbered?.idempotent))
   record('草稿已恢复原样', numbered?.restored === true,
     `restored=${JSON.stringify(numbered?.restored)} 原=${JSON.stringify(numbered?.original)} 现在=${JSON.stringify(numbered?.restoredText)}`)
+
+  // 3b. 口水词清理（用户 2026-12-10 需求）：真的写进 Lexical，且不碰词中间的字
+  const fillers = await evaluate(`(async () => {
+    const ed = document.querySelector('[contenteditable="true"]')
+    const T = window.__dshRemoteKeymap?.__test
+    if (!ed || !T?.cleanLastSegmentFillers) return { ok: false, why: 'no-api' }
+    const original = ed.innerText
+    const sel = window.getSelection()
+    const selAll = () => { const r = document.createRange(); r.selectNodeContents(ed); sel.removeAllRanges(); sel.addRange(r) }
+    const clearDraft = async () => {
+      for (let i = 0; i < 2; i++) {
+        selAll()
+        ed.dispatchEvent(new InputEvent('beforeinput', { inputType:'deleteContentBackward', bubbles:true, cancelable:true, composed:true }))
+        await new Promise((r) => setTimeout(r, 150))
+      }
+    }
+    await clearDraft()
+    selAll()
+    document.execCommand('insertText', false, '嗯，额度不够用')
+    await new Promise((r) => setTimeout(r, 200))
+    const before = ed.innerText
+    const ok1 = T.cleanLastSegmentFillers(ed, '嗯,呃,额,唔,哎,唉,哦,噢,欸,诶')
+    await new Promise((r) => setTimeout(r, 250))
+    const after = ed.innerText
+    // 恢复
+    await clearDraft()
+    if (original) document.execCommand('insertText', false, original)
+    await new Promise((r) => setTimeout(r, 200))
+    return { before, after, changed: ok1, restored: ed.innerText === original }
+  })()`)
+  record('口水词清理写进真实编辑器', /^额度不够用/.test(String(fillers?.after ?? '')), JSON.stringify(fillers?.after ?? ''))
+  record('清理不碰词中间的字（额度）', String(fillers?.after ?? '').includes('额度'), JSON.stringify(fillers?.after ?? ''))
+  record('清理后草稿已恢复原样', fillers?.restored === true, String(fillers?.restored))
+
+  // 3c. 关键修复：第二段被追加在同一行里时，先拆行再编号（真机上编号一直不出现的根因）
+  const splitCase = await evaluate(`(async () => {
+    const ed = document.querySelector('[contenteditable="true"]')
+    const T = window.__dshRemoteKeymap?.__test
+    if (!ed || !T?.splitAppendedSegment) return { ok: false, why: 'no-api', has: Boolean(T) }
+try {
+    const original = ed.innerText
+    const sel = window.getSelection()
+    const selAll = () => { const r = document.createRange(); r.selectNodeContents(ed); sel.removeAllRanges(); sel.addRange(r) }
+    const clearDraft = async () => {
+      for (let i = 0; i < 2; i++) {
+        selAll()
+        ed.dispatchEvent(new InputEvent('beforeinput', { inputType:'deleteContentBackward', bubbles:true, cancelable:true, composed:true }))
+        await new Promise((r) => setTimeout(r, 150))
+      }
+    }
+    await clearDraft()
+    selAll()
+    document.execCommand('insertText', false, '第一段第二段')
+    await new Promise((r) => setTimeout(r, 200))
+    const merged = ed.innerText
+    const before = '第一段'
+    const after = merged
+    const okSplit = T.splitAppendedSegment(ed, before, after)
+    await new Promise((r) => setTimeout(r, 300))
+    const splitText = ed.innerText
+    T.applyVoiceNumbering(2)
+    await new Promise((r) => setTimeout(r, 300))
+    const numberedText = ed.innerText
+    await clearDraft()
+    if (original) document.execCommand('insertText', false, original)
+    await new Promise((r) => setTimeout(r, 200))
+    return { merged, okSplit, splitText, numberedText, restored: ed.innerText === original }
+    } catch (e) { return { ok: false, err: String(e && e.message || e) } }
+  })()`)
+  record('粘成一行的两段被拆成两行', String(splitCase?.splitText ?? '').split('\n').filter((l) => l.trim()).length === 2,
+    JSON.stringify(splitCase?.splitText ?? ''))
+  record('拆行后两段都能编号', /1\.\s*第一段/.test(String(splitCase?.numberedText ?? '')) && /2\.\s*第二段/.test(String(splitCase?.numberedText ?? '')),
+    JSON.stringify(splitCase?.numberedText ?? ''))
+  record('拆行用例草稿已恢复', splitCase?.restored === true, String(splitCase?.restored))
 
   // 4. 控制台无本插件报错
   const errs = await evaluate(`(window.__dshRemoteKeymap?.errors ?? []).length`)
