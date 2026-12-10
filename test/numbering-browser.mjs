@@ -361,6 +361,46 @@ try {
     JSON.stringify(splitCase?.numberedText ?? ''))
   record('拆行用例草稿已恢复', splitCase?.restored === true, String(splitCase?.restored))
 
+  // 3e. 真机路径复现：**唯一一次** finishVoiceSegment（内部自己拆行），中间不人为等待
+  const realPath = await evaluate(`(async () => {
+    const ed = document.querySelector('[contenteditable="true"]')
+    const T = window.__dshRemoteKeymap?.__test
+    if (!ed || !T?.finishVoiceSegment) return { ok: false, why: 'no-api' }
+    const original = ed.innerText
+    const sel = window.getSelection()
+    const selAll = () => { const r = document.createRange(); r.selectNodeContents(ed); sel.removeAllRanges(); sel.addRange(r) }
+    const clearDraft = async () => {
+      for (let i = 0; i < 2; i++) {
+        selAll()
+        ed.dispatchEvent(new InputEvent('beforeinput', { inputType:'deleteContentBackward', bubbles:true, cancelable:true, composed:true }))
+        await new Promise((r) => setTimeout(r, 150))
+      }
+    }
+    await clearDraft()
+    selAll()
+    document.execCommand('insertText', false, '第一段')
+    await new Promise((r) => setTimeout(r, 250))
+    T.resetVoiceNumbering?.()
+    await T.finishVoiceSegment('', '第一段')          // 第 1 段：只计数 + 补标点
+    await new Promise((r) => setTimeout(r, 500))
+    const afterFirst = ed.innerText
+    // 第 2 段：像远端语音那样**追加到末尾**（不换行）
+    const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); sel.removeAllRanges(); sel.addRange(r)
+    document.execCommand('insertText', false, '嗯，第二段')
+    await new Promise((r) => setTimeout(r, 250))
+    const merged = ed.innerText
+    await T.finishVoiceSegment(afterFirst, merged)     // 真机就是这一次调用：拆行 + 清水词 + 编号
+    await new Promise((r) => setTimeout(r, 900))
+    const finalText = ed.innerText
+    await clearDraft()
+    if (original) document.execCommand('insertText', false, original)
+    await new Promise((r) => setTimeout(r, 200))
+    return { afterFirst, merged, finalText, restored: ed.innerText === original }
+  })()`)
+  record('真机路径：一次调用完成 拆行+清水词+编号', /^\s*1[.、]\s*第一段/.test(String(realPath?.finalText ?? '')) && /2[.、]\s*第二段/.test(String(realPath?.finalText ?? '')) && !String(realPath?.finalText ?? '').includes('嗯'),
+    JSON.stringify(realPath?.finalText ?? ''))
+  record('真机路径用例草稿已恢复', realPath?.restored === true, String(realPath?.restored))
+
   // 4. 控制台无本插件报错
   const errs = await evaluate(`(window.__dshRemoteKeymap?.errors ?? []).length`)
   record('插件无报错', Number(errs) === 0, String(errs))
