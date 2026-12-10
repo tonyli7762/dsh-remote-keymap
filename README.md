@@ -133,6 +133,18 @@
 
 ## 截图
 
+市场详情页用 [`screenshots.json`](screenshots.json) 里声明的 4 张（顺序即展示顺序）：
+
+| ① 遥控器按键编号（正面 + 右侧面） | ② 遥控器实拍 |
+|---|---|
+| ![按键编号](https://raw.githubusercontent.com/tonyli7762/dsh-remote-keymap/main/assets/screenshot-key-numbers.png) | ![遥控器照片](https://raw.githubusercontent.com/tonyli7762/dsh-remote-keymap/main/docs/remote-photo.png) |
+
+| ③ 设置页（深色） | ④ 设置页（浅色） |
+|---|---|
+| ![深色](https://raw.githubusercontent.com/tonyli7762/dsh-remote-keymap/main/assets/screenshot-settings-dark.png) | ![浅色](https://raw.githubusercontent.com/tonyli7762/dsh-remote-keymap/main/assets/screenshot-settings-light.png) |
+
+回归测试截图（设置卡片 / 按键冲突提示）：
+
 | 设置卡片 | 冲突提示 |
 |---|---|
 | ![卡片](https://raw.githubusercontent.com/tonyli7762/dsh-remote-keymap/main/test/verify-screenshot.png) | ![冲突](https://raw.githubusercontent.com/tonyli7762/dsh-remote-keymap/main/test/conflict-screenshot.png) |
@@ -150,12 +162,58 @@ bash uninstall.sh           # 卸载
 
 ## English
 
-Use your **Google TV remote** (Chromecast / Google TV) in the DeepSeek Harness web UI to
-**dictate, send, insert a newline and delete text** — without touching the keyboard.
+Use your **Google TV remote** (Chromecast / Google TV) in DeepSeek Harness — in the browser UI and
+in the desktop app — to **dictate, send, insert a newline and delete text**, without touching the
+keyboard.
 
 > Why: the remote's dedicated voice button does not emit HID key events, but its **Home, Back and
 > D-pad keys do**. Bind those and you can talk, edit and send while lying on the sofa.
 > Every key is user-assignable via a *Learn* button. Bindings live in `localStorage`.
+
+**The four everyday actions** (two are bound by default):
+
+| Action | Default | Notes |
+|---|---|---|
+| Dictate | **Home** | Clicks the page's "start recording" button; press again to stop and transcribe |
+| Delete a character / a word | **Back** | Native editing command through a real input event, so `@file` is not turned into plain text |
+| Send | bind your own | Goes through the official submit path |
+| Newline | bind your own | Inserts a newline instead of sending (the composer is Lexical, where the naive newline "succeeds" and does nothing) |
+
+**Fifteen actions in total**, all rebindable: dictate, delete a character, delete a word, clear the
+draft, send, newline, copy the draft, focus the input, insert a snippet, cursor left/right by one
+character, cursor left/right by one word, scroll the message area up/down. Also included: two voice
+key modes (hold-to-talk / press-once-to-start and press-again-to-stop), optional trailing punctuation,
+automatic numbering of consecutive voice segments in one draft, and the D-pad / volume keys left
+alone by default so ordinary typing and system volume keep working.
+
+**Where it runs**
+
+| | Browser UI | Desktop app |
+|---|---|---|
+| Settings page, binding table, on-page key panel | ✅ | ✅ |
+| Dictation | ✅ | ✅ (needs the official voice bundle enabled first — see the Chinese section) |
+| Local service mode (reads evdev) | ✅ Linux only | ✅ Linux only |
+
+| Platform | Plugin body | Local service |
+|---|---|---|
+| Linux | ✅ everything | ✅ `remotekeyd` reads `/dev/input`, key names are exact and IME-proof, D-pad also adjusts system volume |
+| Windows | ✅ installs and runs (browser key events) | ❌ no counterpart (RawInput) |
+| macOS | ✅ installs and runs (browser key events) | ❌ no counterpart (IOKit) |
+
+The plugin body is plain browser JavaScript on all three platforms (Windows and macOS are not verified
+on real hardware — stated as such in the Chinese section). On non-Linux systems dictation still works
+through the on-page microphone button; what you cannot get is the remote's real key signal.
+
+**Two key sources**: the browser's own keydown events (zero install, every platform, but the input
+method swallows most remote keys and reports `Process`/229), or the local `remotekeyd` service on
+Linux (`/dev/input` with `EVIOCGRAB`, device discovered by name, never by a hard-coded event number).
+The voice key is a state machine — idle starts a recording, recording stops and transcribes,
+transcribing is skipped silently, a failure re-clicks the retry button — driven by the official voice
+plugin's `[data-voice-activity]` phase rather than by guessing at button labels.
+
+```sh
+dsh plugin --profile web add dsh-remote-keymap
+```
 
 MIT.
 
