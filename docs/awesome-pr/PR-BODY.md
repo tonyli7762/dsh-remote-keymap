@@ -8,6 +8,8 @@ Add tonyli7762/dsh-remote-keymap
 
 ## 正文
 
+> ✅ 2026-12-10 17:10 已同步到 GitHub PR #22138（正文 4262 字符，API 实读含「Link text」段）。
+
 ```markdown
 - [x] I added **one file** at `data/plugins/<owner>__<repo>.yml` — that single file is the whole submission. The READMEs are regenerated on `main` after merge: don't edit them by hand, and you don't need to commit them either / 我新增了一个 `data/plugins/<owner>__<repo>.yml` 文件——**这一个文件就是全部投稿**。README 会在合并后由 `main` 自动重新生成：不要手工编辑，也不需要提交
 - [x] My repo's `package.json` declares **`dsh.bundle`** (not just `dsh.client`) — [example](../blob/main/contributing.md) / 仓库 `package.json` 已声明 `dsh.bundle`（只有 `dsh.client` 无法安装）
@@ -15,6 +17,9 @@ Add tonyli7762/dsh-remote-keymap
 - [x] `category` is one of `agi ui usage theme model identity session memory tools wsl browser vision voice docs skill workflow git notify dev security remote market fun` ([full list with descriptions](../blob/main/contributing.md)), and themes/skins go under `theme` / `category` 取值正确（完整清单见 contributing.md），主题/皮肤类请用 `theme`
 - [x] Description states what the plugin does, no superlatives / 描述只说功能，不带营销词
 - [x] My repo has the `dsh-plugin` topic / 仓库已打 `dsh-plugin` topic
+
+- **Link text / 链接文字**：`dsh-remote-keymap ｜ 谷歌遥控器语音输入` —— 希望列表里同时看到英文包名和中文显示名（仓库地址在 `url` 字段和列表的图标链接里，不会丢）。如果维护者更希望统一成 `owner/repo`，直接改即可，我没有异议。
+  If you'd rather keep the link text as `owner/repo`, change it freely — the repo URL is already in `url`, so nothing is lost.
 
 ---
 

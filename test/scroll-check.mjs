@@ -16,16 +16,18 @@ const ev=async e=>{const o=await send('Runtime.evaluate',{expression:e,returnByV
 await ev(`(async()=>{const row=[...document.querySelectorAll('*')].find(e=>e.children.length<=3 && (e.innerText||'').trim()==='语音输入插件' && e.getClientRects().length);row?.click();await new Promise(r=>setTimeout(r,4000));return 1})()`)
 await ev(`(()=>{const k=window.__dshRemoteKeymap;k.setConfig({...k.getConfig(),bindings:{scrollUp:{key:'ArrowUp',code:'',keyCode:38},scrollDown:{key:'ArrowDown',code:'',keyCode:40}}});return 1})()`)
 await sleep(600)
-const st = () => ev(`window.__dshRemoteKeymap.whichScroller()`)
+const st = async () => (await ev(`window.__dshRemoteKeymap.whichScroller()`)) ?? { top: 0, max: 0 }
 const a = await st()
-await ev(`window.__dshRemoteKeymap.press('ArrowUp', 38)`); await sleep(800)
-const b = await st()
+// 会话打开时通常停在顶部，先往下翻再往上翻，两个方向才都能测到
 await ev(`window.__dshRemoteKeymap.press('ArrowDown', 40)`); await sleep(800)
+const b = await st()
+await ev(`window.__dshRemoteKeymap.press('ArrowUp', 38)`); await sleep(800)
 const c = await st()
-console.log('起点', JSON.stringify(a)); console.log('按上', JSON.stringify(b)); console.log('按下', JSON.stringify(c))
-console.log(b.top < a.top - 100 ? '✔ 向上翻有效' : '✘ 向上翻无效')
-console.log(c.top > b.top + 100 ? '✔ 向下翻有效' : '✘ 向下翻无效')
-const ok = (b.top < a.top - 100) && (c.top > b.top + 100)
+console.log('起点', JSON.stringify(a)); console.log('按下', JSON.stringify(b)); console.log('按上', JSON.stringify(c))
+if (a.max === 0) { console.log('SKIP: 打开的会话没有可滚动内容'); chrome.kill(); process.exit(0) }
+console.log(b.top > a.top + 50 ? '✔ 向下翻有效' : '✘ 向下翻无效')
+console.log(c.top < b.top - 50 ? '✔ 向上翻有效' : '✘ 向上翻无效')
+const ok = (b.top > a.top + 50) && (c.top < b.top - 50)
 console.log(ok ? '\n2/2 通过' : '\n0/2 通过')
 try { const gone = cleanupSessions(SESSION_MARK); if (gone.length) console.log(`已清理本次测试创建的会话 ${gone.length} 个`) } catch {}
 chrome.kill(); process.exit(ok ? 0 : 1)

@@ -7,3 +7,5 @@ test/*.png
 node_modules/
 
 *.bak-*
+.tmp-gh/
+.tmp-app/
