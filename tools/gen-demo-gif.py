@@ -57,5 +57,5 @@ for title, body, hi in FRAMES:
     frames.append(im.convert('P', palette=Image.ADAPTIVE, colors=128))
 
 out = pathlib.Path('assets/demo.gif')
-frames[0].save(out, save_all=True, append_images=frames[1:], duration=1500, loop=0, optimize=True)
+frames[0].save(out, save_all=True, append_images=frames[1:], duration=3000, loop=0, optimize=True)
 print('saved', out, out.stat().st_size, 'bytes', len(frames), 'frames')
