@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont
 import pathlib
 
 W, H = 720, 420
-FRAME_MS = 3000          # 每帧停留 3 秒（用户 2026-12-12 要求放慢）
+FRAME_MS = 6000          # 每帧停留 6 秒（用户 2026-12-12 要求再放慢）
 
 remote = Image.open('assets/remote-diagram-numbered.jpg').convert('RGB')
 CROP = (0, 120, 640, 1040)                 # 只取遥控器本体
