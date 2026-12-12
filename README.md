@@ -145,6 +145,38 @@ English:
 - A few similarly named *phone-remote* plugins exist (`dsh-gb`, `dsh-mini-remote`); look for
   **Google TV + remote voice input**.
 
+## 和同类插件有什么区别 / How it differs
+
+中文：
+
+一句话：market 里只有这个插件直接用**电视遥控器的按键**；同类插件要么用手机，要么用键盘热键。
+
+| | 本项目 | 手机遥控类（dsh-gb / dsh-mini-remote） | 热键听写类（dsh-voice-hotkey / dsh-dictation-hotkey / dsh-voice-scribe） |
+|---|---|---|---|
+| 按什么 | **电视遥控器** | 手机屏幕 | 电脑键盘热键（Alt+V 等） |
+| 完全不碰键盘/手机 | ✅ | ⚠️ 要先掏手机 | ❌ 要先按热键 |
+| 三区方向键导航 | ✅ | ❌ | ❌ |
+| 连说多段自动编号 + 去口水词 | ✅ | ❌ | ❌ |
+
+**适合**：电视盒子/大屏接电脑、或坐在沙发上用浏览器，手边只有一颗遥控器。
+**不适合**：想用手机远程看进度（用 `dsh-gb` / `dsh-mini-remote`），或键盘就在手边、只想要更顺的听写（用 `dsh-voice-hotkey`）。
+
+English:
+
+In one line: this is the only plugin in the marketplace that drives DSH **straight from a TV remote's keys**;
+the alternatives use either a phone or a keyboard hotkey.
+
+| | This plugin | Phone remotes (dsh-gb / dsh-mini-remote) | Hotkey dictation (dsh-voice-hotkey / dsh-dictation-hotkey / dsh-voice-scribe) |
+|---|---|---|---|
+| What you press | **TV remote** | phone screen | keyboard hotkey (Alt+V …) |
+| No keyboard, no phone | ✅ | ⚠️ grab your phone first | ❌ press a hotkey first |
+| Three-zone D-pad navigation | ✅ | ❌ | ❌ |
+| Auto-numbered multi-segment dictation | ✅ | ❌ | ❌ |
+
+**Fits**: a TV box / big screen with a browser, and only a remote within reach.
+**Does not fit**: remote *watching* progress from a phone (`dsh-gb`, `dsh-mini-remote`) or a keyboard already at hand
+with the only wish being smoother dictation (`dsh-voice-hotkey`).
+
 ## 默认绑定 / Default bindings
 
 | 动作 / Action | 默认键 / Default | 说明 / Notes |
