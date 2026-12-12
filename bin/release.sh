@@ -27,12 +27,13 @@ fi
 node --check lib/client.js
 # 只跑「稳定、纯本地」的回归测试；test/ 里还有一批调试脚本和联网脚本
 # （debug-*.mjs / verify-market.mjs / smoke.mjs 等），它们依赖当时的环境，不能当发版门禁。
+# 只放「纯本地可复现」的测试：ime-check / type-check / idle-check / scroll-check / browser-verify
+# 依赖实时 DSH 页面，偶发超时会让发版卡住，改为手动按需跑。
 TESTS=(
   test/binding-numbers.mjs test/default-bindings.mjs test/key-numbers.mjs
   test/sidebar-nav.mjs test/sidebar-left-key.mjs test/sidebar-arrow-priority.mjs
   test/stop-button-fix.mjs test/scroll-step.mjs
   test/fillers-check.mjs test/numbering-check.mjs test/punct-logic.mjs
-  test/ime-check.mjs test/type-check.mjs test/idle-check.mjs
 )
 for t in "${TESTS[@]}"; do
   [ -f "$t" ] || { echo "⛔ 缺少测试文件: $t"; exit 4; }
