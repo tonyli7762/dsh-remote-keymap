@@ -1,35 +1,58 @@
-# Reddit post draft (r/GoogleTV, r/selfhosted, r/DeepSeek)
+# Reddit post draft (r/GoogleTV · r/selfhosted · r/DeepSeek) — English + 中文
 
-**Title**: I made a plugin that turns a Google TV remote into a dictation keyboard for a browser app
+**Title (English)**: I turned a Google TV remote into a dictation keyboard for a browser app
 
-**Body**:
+**Title (中文，发中文社区时用)**: 我把电视遥控器变成了浏览器里的语音键盘
+
+**Body (English, post this first)**:
 
 If you have a Chromecast / Google TV remote lying around, it can type for you.
 
+![demo](https://raw.githubusercontent.com/tonyli7762/dsh-remote-keymap/main/assets/demo.gif)
+
 I built a small open-source plugin for DeepSeek Harness (a coding agent with a web UI) that binds the
-remote's keys to dictation and editing:
+remote's keys to dictation and editing — every key has two jobs:
 
-- Home = start/stop voice input (dictation via the page's mic)
-- OK = send
-- Back = delete one character
-- D-pad = caret movement / scroll; at the start of the draft, Left jumps to the session list;
-  at the end, Right opens the right-hand panel
+- **Home** = start/stop dictation (the page's own mic)
+- **OK** = send
+- **Back** = delete one character
+- **Left** = move the caret one character; press again at the very start to open the left sidebar
+- **Right** = move one character; press again at the very end to open the right sidebar (↑↓ scroll it)
+- **Up / Down** = scroll the transcript; inside the sidebar they select sessions
 
-Time saved (estimate): typing 60 Chinese characters with a D-pad takes ~10–12 minutes; dictating them
-takes ~1 minute.
-
-The plugin body is plain JS and installs on Linux, Windows and macOS. On Linux there is an optional
-local daemon that reads `/dev/input` (with EVIOCGRAB) so key names are exact and not swallowed by input
-methods.
-
-Caveat: the remote's black Assistant button sends no key events at all (verified: no evdev event, no
-notification on any vendor GATT characteristic), so use the Home key instead.
+Time saved: typing 60 Chinese characters with a D-pad takes ~10–12 minutes; dictating them takes ~1 minute.
 
 ```bash
 dsh plugin --profile web add dsh-remote-keymap
 ```
 
-GitHub: https://github.com/tonyli7762/dsh-remote-keymap
-Market: https://awesome-dsh-plugin.com/p/tonyli7762/dsh-remote-keymap/
+Plain JS, installs on Linux, Windows and macOS. On Linux there's an optional daemon reading `/dev/input`
+(EVIOCGRAB) so key names stay exact and aren't swallowed by input methods.
 
-MIT, free, no telemetry.
+Known limit: the black Assistant button emits no key events at all (verified — no evdev event, no
+notification on any vendor GATT characteristic), so use Home instead.
+
+Repo: https://github.com/tonyli7762/dsh-remote-keymap · MIT
+
+---
+
+**中文版（发中文社区 / 回复中文提问时用）**
+
+闲置的 Chromecast / Google TV 遥控器能替你打字。
+
+![演示动图](https://raw.githubusercontent.com/tonyli7762/dsh-remote-keymap/main/assets/demo.gif)
+
+我做了一个开源小插件，把遥控器按键接到 DeepSeek Harness（带网页端的编程 Agent）上：
+
+- **主页键**：开始 / 结束语音输入（用页面自己的麦克风）
+- **OK**：发送 · **返回**：删一个字
+- **← / →**：逐字移光标；到最左 / 最右再按一次 → 打开左侧边栏 / 右侧边栏
+- **↑ / ↓**：翻历史；在左侧边栏里则切换会话
+
+省时：同样 60 个字，遥控器手打约 10–12 分钟，语音约 1 分钟。
+
+```bash
+dsh plugin --profile web add dsh-remote-keymap
+```
+
+MIT；Linux / Windows / macOS 都能装。已知限制：黑色助理键不发键盘事件，用主页键代替。
