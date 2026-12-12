@@ -1,6 +1,6 @@
 # 上游 Discussions 开串草稿（category: Plugins）
 
-**标题**：dsh-remote-keymap ｜ 谷歌遥控器语音输入（Google TV remote voice input）— 问题与建议请在这里留言
+**标题**：dsh-remote-keymap ｜ 谷歌遥控器智能体语音输入（Google Remote Voice Input for Agents）— 问题与建议请在这里留言
 
 **正文**：
 

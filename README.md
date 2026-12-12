@@ -1,4 +1,4 @@
-# Google TV remote voice input ｜ 谷歌遥控器语音输入
+# Google Remote Voice Input for Agents ｜ 谷歌遥控器智能体语音输入
 
 用**谷歌遥控器**（Chromecast / Google TV）在 DeepSeek Harness 里**说话、发送、换行、删字、翻消息**——
 不用碰键盘，少打很多字。网页端和桌面端都能用。
@@ -103,14 +103,14 @@ For bugs, install problems or feature requests, please use
 
 中文：
 
-1. 装好插件 → 刷新网页 → 账号菜单 → 设置 → **通用设置** → 找到「Google TV remote voice input ｜ 谷歌遥控器语音输入」。
+1. 装好插件 → 刷新网页 → 账号菜单 → 设置 → **通用设置** → 找到「Google Remote Voice Input for Agents ｜ 谷歌遥控器智能体语音输入」。
 2. 选**按键来源**：只是试试选「浏览器（默认，免安装）」；装了本机服务选「本机服务（更准）」。
 3. 在动作表里点「学习」→ 20 秒内按一下谷歌遥控器上的键；回对话页试一下。
 
 English:
 
 1. Install the plugin → reload the page → account menu → Settings → **General** → find
-   “Google TV remote voice input ｜ 谷歌遥控器语音输入”.
+   “Google Remote Voice Input for Agents ｜ 谷歌遥控器智能体语音输入”.
 2. Pick the **key source**: “Browser (default, nothing to install)” to try it out, or “Local service
    (more accurate)” if you installed `remotekeyd`.
 3. Click *Learn* on an action, press the remote key within 20 seconds, then try it in the chat.
@@ -126,7 +126,7 @@ English:
 | `remote`、`Google TV`、`voice` | ✅ | 命中标题与描述里的英文 |
 
 - **入口**：DSH 左侧「插件市场」→ 顶部搜索框。
-- **卡片标题**：`Google TV remote voice input ｜ 谷歌遥控器语音输入` —— 认这个就是本插件。
+- **卡片标题**：`Google Remote Voice Input for Agents ｜ 谷歌遥控器智能体语音输入` —— 认这个就是本插件。
 - **标题下面那行灰色小字 `tonyli7762/dsh-remote-keymap` 是仓库标识**，不是插件名；它用来区分同名插件，也是安装行的定位依据。
 - 市场里还有名字相近的「手机遥控」插件（`dsh-gb`、`dsh-mini-remote`）；请认准 **Google TV + remote voice input** 这一条。
 
@@ -139,7 +139,7 @@ English:
 | `remote`, `Google TV`, `voice` | ✅ | matches the English title and description |
 
 - **Where**: DSH left sidebar → *Plugin Marketplace* → the search box on top.
-- **Card title**: `Google TV remote voice input ｜ 谷歌遥控器语音输入` — that is this plugin.
+- **Card title**: `Google Remote Voice Input for Agents ｜ 谷歌遥控器智能体语音输入` — that is this plugin.
 - **The small grey `tonyli7762/dsh-remote-keymap` under the title is the repository handle**, not the plugin
   name; it tells same-named plugins apart and is what the install line uses.
 - A few similarly named *phone-remote* plugins exist (`dsh-gb`, `dsh-mini-remote`); look for

@@ -18,12 +18,12 @@ Add tonyli7762/dsh-remote-keymap
 - [x] Description states what the plugin does, no superlatives / 描述只说功能，不带营销词
 - [x] My repo has the `dsh-plugin` topic / 仓库已打 `dsh-plugin` topic
 
-- **Link text / 链接文字**：`dsh-remote-keymap ｜ 谷歌遥控器语音输入` —— 希望列表里同时看到英文包名和中文显示名（仓库地址在 `url` 字段和列表的图标链接里，不会丢）。如果维护者更希望统一成 `owner/repo`，直接改即可，我没有异议。
+- **Link text / 链接文字**：`dsh-remote-keymap ｜ 谷歌遥控器智能体语音输入` —— 希望列表里同时看到英文包名和中文显示名（仓库地址在 `url` 字段和列表的图标链接里，不会丢）。如果维护者更希望统一成 `owner/repo`，直接改即可，我没有异议。
   If you'd rather keep the link text as `owner/repo`, change it freely — the repo URL is already in `url`, so nothing is lost.
 
 ---
 
-# 谷歌遥控器语音输入 / Google TV Remote Voice Input
+# 谷歌遥控器智能体语音输入 / Google TV Remote Voice Input
 
 用**谷歌遥控器**（Chromecast / Google TV）在 DeepSeek Harness 里**说话、发送、换行、删字**，不用碰键盘。
 
@@ -39,8 +39,8 @@ text, without touching the keyboard.
 | 用途 | 名称 |
 |---|---|
 | 安装用的包名（ASCII） | `dsh-remote-keymap` |
-| 显示名 · 中文界面 | **谷歌遥控器语音输入** |
-| 显示名 · 英文界面 | **Google TV remote voice input** |
+| 显示名 · 中文界面 | **谷歌遥控器智能体语音输入** |
+| 显示名 · 英文界面 | **Google Remote Voice Input for Agents** |
 
 - 安装命令里只有 ASCII 包名，**中文只用于显示，不参与安装路径**，不会带来任何安装问题。
 - The install path is the ASCII package name; Chinese is display-only.
@@ -108,7 +108,7 @@ text, without touching the keyboard.
 dsh plugin --profile web add dsh-remote-keymap
 ```
 
-装好刷新页面 → 账号菜单 → 设置 → 通用设置 → 「谷歌遥控器语音输入」。
+装好刷新页面 → 账号菜单 → 设置 → 通用设置 → 「谷歌遥控器智能体语音输入」。
 
 本机服务（Linux，可选）：
 
