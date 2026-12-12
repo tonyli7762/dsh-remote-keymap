@@ -296,6 +296,10 @@ bash uninstall.sh              # 卸载 / uninstall
 
 `lib/client.js` 是全部逻辑 / all of the logic; `lib/index.js` is the (empty) host entry.
 
+### 文案检查 / Wording check
+
+- `bash tools/check-wording.sh`：禁止对外文案出现「电视 / 大屏 / 机顶盒」，统一叫「谷歌遥控器」（已接入发版门禁）。
+
 ## 上架与许可 / Publishing and license
 
 - npm 是真正的分发源；插件市场（dsh-market / awesome-dsh-plugin）从 npm 与仓库读取。

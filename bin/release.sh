@@ -41,6 +41,9 @@ for t in "${TESTS[@]}"; do
 done
 echo "测试全绿（${#TESTS[@]} 个）"
 
+# 对外文案用词红线（RULES 第五十课）
+bash tools/check-wording.sh
+
 git add -A
 git commit -m "release: v$want" || echo "（无改动可提交）"
 git push origin master:main
