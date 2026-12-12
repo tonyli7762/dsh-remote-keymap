@@ -25,8 +25,20 @@ if [ "$yes" != "--yes" ]; then
 fi
 
 node --check lib/client.js
-for t in test/*.mjs; do node "$t" >/dev/null || { echo "⛔ 测试失败: $t"; exit 4; }; done
-echo "测试全绿"
+# 只跑「稳定、纯本地」的回归测试；test/ 里还有一批调试脚本和联网脚本
+# （debug-*.mjs / verify-market.mjs / smoke.mjs 等），它们依赖当时的环境，不能当发版门禁。
+TESTS=(
+  test/binding-numbers.mjs test/default-bindings.mjs test/key-numbers.mjs
+  test/sidebar-nav.mjs test/sidebar-left-key.mjs test/sidebar-arrow-priority.mjs
+  test/stop-button-fix.mjs test/scroll-step.mjs test/scroll-check.mjs
+  test/fillers-check.mjs test/numbering-check.mjs test/punct-logic.mjs
+  test/ime-check.mjs test/type-check.mjs test/idle-check.mjs test/shift-enter.mjs
+)
+for t in "${TESTS[@]}"; do
+  [ -f "$t" ] || { echo "⛔ 缺少测试文件: $t"; exit 4; }
+  node "$t" >/dev/null || { echo "⛔ 测试失败: $t（单独跑一次看详情）"; exit 4; }
+done
+echo "测试全绿（${#TESTS[@]} 个）"
 
 git add -A
 git commit -m "release: v$want" || echo "（无改动可提交）"
