@@ -15,7 +15,7 @@ BADGES = [
     (279, 556, 113), (104, 705, 588), (280, 703, 589), (102, 842, 152), (278, 842, 426),
 ]
 
-src = pathlib.Path('.tmp-gh/remote-embedded.jpg')
+src = pathlib.Path('.tmp-gh/remote-clean.jpg')
 out = pathlib.Path('assets/remote-diagram-numbered.jpg')
 im = Image.open(src).convert('RGB')
 d = ImageDraw.Draw(im)
