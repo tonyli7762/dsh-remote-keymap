@@ -91,6 +91,14 @@ English:
   trailing punctuation.
 - **Gentle paging**: ↑↓ scrolls 30% of the viewport at a time.
 
+## 遇到问题？/ Questions?
+
+有问题、装不上、想加功能，请到 **[Discussions](https://github.com/tonyli7762/dsh-remote-keymap/discussions/1)** 留言（中英文都行）；
+开 issue 也可以，但讨论区回复更快。
+
+For bugs, install problems or feature requests, please use
+**[Discussions](https://github.com/tonyli7762/dsh-remote-keymap/discussions/1)**. Issues are fine too.
+
 ## 三步上手 / Three steps
 
 中文：
