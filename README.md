@@ -62,7 +62,7 @@ in the desktop app.
 - **三区方向键导航（同一个键两种用法）**：
   - **←**：输入框里**逐字**左移；移到最左再按一次 → 跳进左侧会话列表。
   - **↑**：主会话里向上翻历史；**处在左侧栏里**则向上选会话（↓ 反过来）。
-  - **→**：输入框里**逐字**右移；移到最右再按一次 → 打开右侧文件/详情面板，进去后 ↑↓ 翻动面板。
+  - **→**：输入框里**逐字**右移；移到最右再按一次 → 打开右侧边栏（文件 / 详情面板），进去后 ↑↓ 翻动面板。
   - **OK**：把输入框里的消息发出去。
 - **连说多段自动编号**：接着说，草稿自动排成 `1. …` / `2. …`。
 - **自动清理口水词**：默认删掉「嗯/呃/额/唔/哎/唉/哦/噢/欸/诶」，词表可改，只删独立成词的字。
@@ -79,10 +79,10 @@ English:
   *Clear* to unbind.
 - **Three-zone D-pad navigation — every key has two jobs**:
   - **←** moves the caret **one character** inside the composer; press it again at the very start to open the
-    left session list.
+    left sidebar (session list).
   - **↑** scrolls the transcript in the conversation; inside the session list it selects the previous session
     (↓ the other way).
-  - **→** moves the caret one character; press it again at the very end to open the right file/details panel,
+  - **→** moves the caret one character; press it again at the very end to open the right sidebar (file / details panel),
     where ↑↓ scroll the panel.
   - **OK** sends the draft.
 - **Auto-numbered dictation**: keep talking and the draft becomes `1. …` / `2. …`.
