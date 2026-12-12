@@ -1,36 +1,49 @@
 #!/usr/bin/env python3
-"""把「按键对照图」上的内置键码重排成 1..N 的顺序编号（用户 2026-12-10 要求）。
+"""生成「遥控器按键对照图」：原始高清照片（docs/remote-photo.png）先缩到 640 宽，
+再在缩好的图上按 640 坐标画 1..14 号徽章；黑色助理键不编号（实测不发键盘事件）。
 用法：python3 tools/gen-remote-diagram.py
-输入：.tmp-gh/remote-embedded.jpg（旧图，含蓝色圆形键码徽章）
-输出：assets/remote-diagram-numbered.jpg + 打印 code→序号 映射（写进 lib/client.js 的 KEY_NUMBERS）
 """
 from PIL import Image, ImageDraw, ImageFont
 import json, pathlib
 
-# 徽章中心坐标（旧图上，读取顺序 = 1..N）与旧键码
-# 2026-12-11 用户：遥控器上没有黑色麦克风键（原 8 号，raw=107）→ 去掉并整体重新编号 1..14
-BADGES = [
-    (196, 72, 103), (72, 198, 105), (195, 185, 353), (320, 198, 106), (581, 246, 115),
-    (196, 324, 108), (581, 329, 114), (108, 422, 158), (107, 563, 172),
-    (279, 556, 113), (104, 705, 588), (280, 703, 589), (102, 842, 152), (278, 842, 426),
-]
+SRC = pathlib.Path('docs/remote-photo.png')
+OUT = pathlib.Path('assets/remote-diagram-numbered.jpg')
+W_OUT = 640
 
-src = pathlib.Path('.tmp-gh/remote-clean.jpg')
-out = pathlib.Path('assets/remote-diagram-numbered.jpg')
-im = Image.open(src).convert('RGB')
+# (x, y, linux keycode) —— 坐标直接在 640 宽的输出图上
+BADGES = [
+    (200, 205, 103),   # 1  方向 上
+    (75,  355, 105),   # 2  方向 左
+    (200, 355, 353),   # 3  OK（中间）
+    (325, 355, 106),   # 4  方向 右
+    (585, 305, 115),   # 5  音量 +
+    (200, 505, 108),   # 6  方向 下
+    (585, 410, 114),   # 7  音量 −
+    (105, 590, 158),   # 8  返回
+    (105, 715, 172),   # 9  主页
+    (262, 700, 113),   # 10 静音
+    (105, 872, 588),   # 11 YouTube
+    (275, 872, 589),   # 12 NETFLIX
+    (105, 965, 152),   # 13 电源
+    (275, 965, 426),   # 14 输入源
+]
+# 黑色助理键（约 275, 590）刻意不编号。
+
+im = Image.open(SRC).convert('RGB')
+im = im.resize((W_OUT, int(im.height * W_OUT / im.width)), Image.LANCZOS)
 d = ImageDraw.Draw(im)
 font_path = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+r = 20
 mapping = {}
 for i, (x, y, code) in enumerate(BADGES, start=1):
-    r = 19
-    d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255))          # 白圈
-    d.ellipse((x - r + 2, y - r + 2, x + r - 2, y + r - 2), fill=(31, 111, 235))  # 蓝底
+    d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255))
+    d.ellipse((x - r + 3, y - r + 3, x + r - 3, y + r - 3), fill=(31, 111, 235))
     text = str(i)
-    size = 20 if len(text) == 1 else 17
-    font = ImageFont.truetype(font_path, size)
+    font = ImageFont.truetype(font_path, 21 if len(text) == 1 else 18)
     box = d.textbbox((0, 0), text, font=font)
     d.text((x - (box[2] - box[0]) / 2 - box[0], y - (box[3] - box[1]) / 2 - box[1]), text, fill='white', font=font)
     mapping[str(code)] = i
-im.save(out, quality=88, optimize=True)
-print('saved', out, im.size)
+
+im.save(OUT, quality=88, optimize=True)
+print('saved', OUT, im.size)
 print('KEY_NUMBERS =', json.dumps(mapping))

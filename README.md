@@ -24,6 +24,34 @@ in the desktop app.
 
 ---
 
+## 到底省多少时间 / How much time it saves
+
+**一句话：同样 60 个字，用遥控器方向键打字约 10–12 分钟，用语音约 1 分钟。**
+
+| 输入方式 | 速度（估算） | 打 60 个字要多久 | 说明 |
+|---|---|---|---|
+| 遥控器方向键选字 | **4–6 字/分钟** | **10–15 分钟** | 方向环逐格移动 + OK 确认，一个常用字常要按 3–6 下 |
+| 手机 / 电脑键盘 | 30–40 字/分钟 | 1.5–2 分钟 | 基准对照 |
+| **本插件 + 语音** | **50–70 字/分钟** | **约 1 分钟** | 说 60 字约 25–30 秒，加上修正与标点 |
+
+- **一段 60 字的话：遥控器手打 ≈ 12 分钟 → 语音 ≈ 1 分钟，省 90% 以上。**
+- 一天写 10 段这样的话：**少按 100 分钟以上**。
+- 上面是**估算**（插件无法实测打字速度）：方向键按 4–6 字/分、语音按 50–70 字/分（已算上口误和修改）。
+
+**In one line: for the same 60 characters, D-pad typing takes about 10–12 minutes; dictation takes about 1 minute.**
+
+| Input | Speed (estimate) | 60 characters | Note |
+|---|---|---|---|
+| D-pad on the remote | **4–6 chars/min** | **10–15 min** | move the ring, press OK — 3–6 presses per common character |
+| Phone / physical keyboard | 30–40 chars/min | 1.5–2 min | baseline |
+| **This plugin + voice** | **50–70 chars/min** | **about 1 minute** | ~25–30 s of speech plus corrections and punctuation |
+
+- **One 60-character paragraph: ~12 minutes by D-pad vs ~1 minute by voice — over 90% saved.**
+- Ten such paragraphs a day: **100+ minutes of button presses saved**.
+- These are **estimates** (a plugin can't measure typing speed): 4–6 chars/min for the D-pad, 50–70 chars/min for dictation including corrections.
+
+---
+
 ## 功能 / Features
 
 中文：
