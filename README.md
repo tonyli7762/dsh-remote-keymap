@@ -9,10 +9,12 @@ in the desktop app.
 
 ![遥控器按键演示 / Remote key demo](assets/demo.gif)
 
-> **为什么需要它**：遥控器上那颗「语音键」在电脑上通常**不发键盘事件**（走蓝牙语音通道），
+> **为什么需要它**：遥控器上那颗「语音键」（黑色圆键／助理键）在电脑上**不发键盘事件**，走蓝牙语音通道——
+> 2026-12-12 实测：按下时 `/dev/input` 零事件，蓝牙 3 个可订阅私有特征也零通知；
 > 但**主页键、返回键、方向环这些会发**——把它们接过来，就能躺着说话、删改、发送。
 >
-> **Why this exists**: the remote's dedicated voice button usually emits no key events on a computer
+> **Why this exists**: the remote's dedicated voice button (the black Assistant key) emits no key events on a computer —
+> measured 2026-12-12: zero `/dev/input` events and zero notifications on all three subscribable vendor characteristics;
 > (it goes over a Bluetooth voice channel), while **Home, Back and the D-pad do**. Bind those and you
 > can talk, edit and send while lying on the sofa.
 
