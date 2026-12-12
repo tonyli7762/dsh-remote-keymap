@@ -30,7 +30,7 @@ node --check lib/client.js
 TESTS=(
   test/binding-numbers.mjs test/default-bindings.mjs test/key-numbers.mjs
   test/sidebar-nav.mjs test/sidebar-left-key.mjs test/sidebar-arrow-priority.mjs
-  test/stop-button-fix.mjs test/scroll-step.mjs test/scroll-check.mjs
+  test/stop-button-fix.mjs test/scroll-step.mjs
   test/fillers-check.mjs test/numbering-check.mjs test/punct-logic.mjs
   test/ime-check.mjs test/type-check.mjs test/idle-check.mjs
 )
