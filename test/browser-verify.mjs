@@ -356,8 +356,11 @@ async function main() {
     await new Promise((r) => setTimeout(r, 2000))
     const items = [...document.querySelectorAll('button,[role="button"],[role="menuitem"],a')]
       .map((el) => (el.textContent ?? '').trim()).filter(Boolean).slice(0, 40)
+    // 卡片标题 0.4.1 起是双语（Google TV remote voice input ｜ 谷歌遥控器语音输入），
+    // 所以不能再用「文本完全等于中文名」来匹配；取包含中文名且最短的那个节点。
     const card = [...document.querySelectorAll('h1,h2,h3,h4,div,span')]
-      .find((el) => /^谷歌遥控器语音输入$/.test((el.textContent ?? '').trim()))
+      .filter((el) => (el.textContent ?? '').includes('谷歌遥控器语音输入'))
+      .sort((a, b) => (a.textContent ?? '').length - (b.textContent ?? '').length)[0]
     let inView = null
     if (card) {
       const r = card.getBoundingClientRect()
