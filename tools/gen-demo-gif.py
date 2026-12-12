@@ -42,7 +42,7 @@ for title, body, hi in FRAMES:
     im.paste(crop, (OX, OY))
     if hi:
         cx, cy = hi[0] + 0, hi[1] + 0
-        for r, col in ((46, '#ffe08a'), (34, '#ffc107')):
+        for r, col in ((30, "#ffe08a"), (22, "#ffc107")):
             d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=col, width=5)
     d.text((300, 90), title, font=f_title, fill='#202124')
     d.text((300, 140), body, font=f_body, fill='#5f6368')
