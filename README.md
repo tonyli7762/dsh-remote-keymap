@@ -59,7 +59,11 @@ in the desktop app.
 - **十六个动作**，每个都能自己绑：语音输入、删一个字符、删一个词、清空草稿、发送、换行、复制草稿、聚焦输入框、插入一段文本、光标左右各移一格/一个词、消息区上下翻、进左侧会话栏、进右侧文件面板。
 - **学习式绑定**：设置页点「学习」→ 按一下遥控器 → 立刻生效，不用记键码。
 - **默认值可改**：下表只是出厂默认，随时点「学习」换成你顺手的键，也能点「清除」解绑。
-- **三区方向键导航**：光标在草稿最左再按 ← 进左侧会话列表（↑↓ 换会话、→ 打开）；光标在最右再按 → 进右侧文件/详情面板（↑↓ 选卡片、→ 进入、← 返回）。
+- **三区方向键导航（同一个键两种用法）**：
+  - **←**：输入框里**逐字**左移；移到最左再按一次 → 跳进左侧会话列表。
+  - **↑**：主会话里向上翻历史；**处在左侧栏里**则向上选会话（↓ 反过来）。
+  - **→**：输入框里**逐字**右移；移到最右再按一次 → 打开右侧文件/详情面板，进去后 ↑↓ 翻动面板。
+  - **OK**：把输入框里的消息发出去。
 - **连说多段自动编号**：接着说，草稿自动排成 `1. …` / `2. …`。
 - **自动清理口水词**：默认删掉「嗯/呃/额/唔/哎/唉/哦/噢/欸/诶」，词表可改，只删独立成词的字。
 - **语音键两种行为**：按住说话 / 按一下开始再按一下结束；识别完自动补标点（可关）。
@@ -73,9 +77,14 @@ English:
 - **Learn-to-bind**: click *Learn* on a row, press the remote key once — done. No keycodes to remember.
 - **Defaults are editable**: the table below is only the factory default; use *Learn* to change any key,
   *Clear* to unbind.
-- **Three-zone D-pad navigation**: with the caret at the very start, ← opens the left session list
-  (↑↓ switch sessions, → open); with the caret at the very end, → opens the right file/details panel
-  (↑↓ move the highlight, → open, ← back).
+- **Three-zone D-pad navigation — every key has two jobs**:
+  - **←** moves the caret **one character** inside the composer; press it again at the very start to open the
+    left session list.
+  - **↑** scrolls the transcript in the conversation; inside the session list it selects the previous session
+    (↓ the other way).
+  - **→** moves the caret one character; press it again at the very end to open the right file/details panel,
+    where ↑↓ scroll the panel.
+  - **OK** sends the draft.
 - **Auto-numbered dictation**: keep talking and the draft becomes `1. …` / `2. …`.
 - **Filler cleanup**: strips 嗯/呃/额/唔/哎/唉/哦/噢/欸/诶 by default, list editable, only standalone words.
 - **Two voice-key modes**: hold-to-talk or press-once-to-start / press-again-to-stop, plus optional
