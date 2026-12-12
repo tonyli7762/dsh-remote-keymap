@@ -115,6 +115,36 @@ English:
    (more accurate)” if you installed `remotekeyd`.
 3. Click *Learn* on an action, press the remote key within 20 seconds, then try it in the chat.
 
+## 在市场里怎么找到它 / Finding it in the marketplace
+
+中文：
+
+| 你输入什么 | 能不能搜到 | 说明 |
+|---|---|---|
+| `dsh-remote-keymap` | ✅ 最准 | 包名，全站唯一 |
+| `遥控器`、`谷歌遥控器` | ✅ | 命中卡片标题里的中文 |
+| `remote`、`Google TV`、`voice` | ✅ | 命中标题与描述里的英文 |
+
+- **入口**：DSH 左侧「插件市场」→ 顶部搜索框。
+- **卡片标题**：`Google TV remote voice input ｜ 谷歌遥控器语音输入` —— 认这个就是本插件。
+- **标题下面那行灰色小字 `tonyli7762/dsh-remote-keymap` 是仓库标识**，不是插件名；它用来区分同名插件，也是安装行的定位依据。
+- 市场里还有名字相近的「手机遥控」插件（`dsh-gb`、`dsh-mini-remote`）；请认准 **Google TV + remote voice input** 这一条。
+
+English:
+
+| What you type | Found? | Notes |
+|---|---|---|
+| `dsh-remote-keymap` | ✅ best match | the package name, unique on the site |
+| `遥控器`, `谷歌遥控器` | ✅ | matches the Chinese part of the card title |
+| `remote`, `Google TV`, `voice` | ✅ | matches the English title and description |
+
+- **Where**: DSH left sidebar → *Plugin Marketplace* → the search box on top.
+- **Card title**: `Google TV remote voice input ｜ 谷歌遥控器语音输入` — that is this plugin.
+- **The small grey `tonyli7762/dsh-remote-keymap` under the title is the repository handle**, not the plugin
+  name; it tells same-named plugins apart and is what the install line uses.
+- A few similarly named *phone-remote* plugins exist (`dsh-gb`, `dsh-mini-remote`); look for
+  **Google TV + remote voice input**.
+
 ## 默认绑定 / Default bindings
 
 | 动作 / Action | 默认键 / Default | 说明 / Notes |
