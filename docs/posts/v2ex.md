@@ -6,7 +6,7 @@
 
 **正文**：
 
-家里有 Chromecast / Google TV 谷歌遥控器的，可以试试这个：把谷歌遥控器按键接到 DeepSeek Harness 网页端，
+家里有 谷歌遥控器的，可以试试这个：把谷歌遥控器按键接到 DeepSeek Harness 网页端，
 躺着说话、发送、删字、翻消息，不用碰键盘。
 
 ![演示动图](https://raw.githubusercontent.com/tonyli7762/dsh-remote-keymap/main/assets/demo.gif)
@@ -45,7 +45,7 @@ dsh plugin --profile web add dsh-remote-keymap
 
 **English**
 
-Plug a Google TV / Chromecast remote into DeepSeek Harness's web UI and dictate, send, delete and scroll
+Plug a Google Remote into DeepSeek Harness's web UI and dictate, send, delete and scroll
 without touching a keyboard.
 
 ![demo](https://raw.githubusercontent.com/tonyli7762/dsh-remote-keymap/main/assets/demo.gif)

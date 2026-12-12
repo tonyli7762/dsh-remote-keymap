@@ -23,11 +23,11 @@ Add tonyli7762/dsh-remote-keymap
 
 ---
 
-# 谷歌遥控器智能体语音输入 / Google TV Remote Voice Input
+# 谷歌遥控器智能体语音输入 / Google Remote Voice Input for Agents
 
-用**谷歌遥控器**（Chromecast / Google TV）在 DeepSeek Harness 里**说话、发送、换行、删字**，不用碰键盘。
+用**谷歌遥控器**（Chromecast / Google Remote）在 DeepSeek Harness 里**说话、发送、换行、删字**，不用碰键盘。
 
-Use your **Google TV remote** in DeepSeek Harness to dictate, send, insert a newline and delete
+Use your **Google Remote** in DeepSeek Harness to dictate, send, insert a newline and delete
 text, without touching the keyboard.
 
 > 为什么需要它 / Why: 谷歌遥控器的「语音键」在电脑上不产生键盘事件（走蓝牙专有通道），

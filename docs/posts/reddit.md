@@ -1,12 +1,12 @@
 # Reddit post draft (r/GoogleTV · r/selfhosted · r/DeepSeek) — English + 中文
 
-**Title (English)**: I turned a Google TV remote into a dictation keyboard for a browser app
+**Title (English)**: I turned a Google Remote into a dictation keyboard for a browser app
 
 **Title (中文，发中文社区时用)**: 我把谷歌遥控器变成了浏览器里的语音键盘
 
 **Body (English, post this first)**:
 
-If you have a Chromecast / Google TV remote lying around, it can type for you.
+If you have a Google Remote lying around, it can type for you.
 
 ![demo](https://raw.githubusercontent.com/tonyli7762/dsh-remote-keymap/main/assets/demo.gif)
 
@@ -38,7 +38,7 @@ Repo: https://github.com/tonyli7762/dsh-remote-keymap · MIT
 
 **中文版（发中文社区 / 回复中文提问时用）**
 
-闲置的 Chromecast / Google TV 谷歌遥控器能替你打字。
+闲置的 谷歌遥控器能替你打字。
 
 ![演示动图](https://raw.githubusercontent.com/tonyli7762/dsh-remote-keymap/main/assets/demo.gif)
 

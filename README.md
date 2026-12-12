@@ -1,9 +1,9 @@
 # Google Remote Voice Input for Agents ｜ 谷歌遥控器智能体语音输入
 
-用**谷歌遥控器**（Chromecast / Google TV）在 DeepSeek Harness 里**说话、发送、换行、删字、翻消息**——
+用**谷歌遥控器**在 DeepSeek Harness 里**说话、发送、换行、删字、翻消息**——
 不用碰键盘，少打很多字。网页端和桌面端都能用。
 
-Type with a **Google TV remote** (Chromecast / Google TV) inside DeepSeek Harness — **dictate, send,
+Type with a **Google Remote** inside DeepSeek Harness — **dictate, send,
 insert a newline, delete text and scroll**, without touching the keyboard. Works in the browser UI and
 in the desktop app.
 
@@ -123,12 +123,12 @@ English:
 |---|---|---|
 | `dsh-remote-keymap` | ✅ 最准 | 包名，全站唯一 |
 | `谷歌遥控器`、`谷歌遥控器` | ✅ | 两个词都能搜到 |
-| `remote`、`Google TV`、`voice` | ✅ | 命中标题与描述里的英文 |
+| `remote`、`Google Remote`、`voice` | ✅ | 命中标题与描述里的英文 |
 
 - **入口**：DSH 左侧「插件市场」→ 顶部搜索框。
 - **卡片标题**：`Google Remote Voice Input for Agents ｜ 谷歌遥控器智能体语音输入` —— 认这个就是本插件。
 - **标题下面那行灰色小字 `tonyli7762/dsh-remote-keymap` 是仓库标识**，不是插件名；它用来区分同名插件，也是安装行的定位依据。
-- 市场里还有名字相近的「手机遥控」插件（`dsh-gb`、`dsh-mini-remote`）；请认准 **Google TV + remote voice input** 这一条。
+- 市场里还有名字相近的「手机遥控」插件（`dsh-gb`、`dsh-mini-remote`）；请认准 **Google Remote + remote voice input** 这一条。
 
 English:
 
@@ -136,14 +136,14 @@ English:
 |---|---|---|
 | `dsh-remote-keymap` | ✅ best match | the package name, unique on the site |
 | `谷歌遥控器`, `谷歌遥控器` | ✅ | either term finds it |
-| `remote`, `Google TV`, `voice` | ✅ | matches the English title and description |
+| `remote`, `Google Remote`, `voice` | ✅ | matches the English title and description |
 
 - **Where**: DSH left sidebar → *Plugin Marketplace* → the search box on top.
 - **Card title**: `Google Remote Voice Input for Agents ｜ 谷歌遥控器智能体语音输入` — that is this plugin.
 - **The small grey `tonyli7762/dsh-remote-keymap` under the title is the repository handle**, not the plugin
   name; it tells same-named plugins apart and is what the install line uses.
 - A few similarly named *phone-remote* plugins exist (`dsh-gb`, `dsh-mini-remote`); look for
-  **Google TV + remote voice input**.
+  **Google Remote + remote voice input**.
 
 ## 和同类插件有什么区别 / How it differs
 

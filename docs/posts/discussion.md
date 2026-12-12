@@ -10,7 +10,7 @@
 ![演示动图](https://raw.githubusercontent.com/tonyli7762/dsh-remote-keymap/main/assets/demo.gif)
 
 **它解决什么**
-把 Google TV / Chromecast 谷歌遥控器当成输入法：主页键说话、OK 发送、返回删字、方向键移光标；
+把 谷歌遥控器当成输入法：主页键说话、OK 发送、返回删字、方向键移光标；
 ← 在草稿最左再按一次进左侧边栏，→ 在最右再按一次开右侧边栏。
 
 **装法**
@@ -36,7 +36,7 @@ DSH 版本：
 Issue thread for the marketplace entry
 [tonyli7762/dsh-remote-keymap](https://github.com/tonyli7762/dsh-remote-keymap).
 
-Turns a Google TV remote into a dictation keyboard for the DeepSeek Harness web UI:
+Turns a Google Remote into a dictation keyboard for the DeepSeek Harness web UI:
 Home dictates, OK sends, Back deletes a character, the D-pad moves the caret; Left at the very start of the
 draft opens the left sidebar, Right at the very end opens the right sidebar.
 

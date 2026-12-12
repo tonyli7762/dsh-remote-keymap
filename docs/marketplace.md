@@ -93,7 +93,7 @@
 
 **一句话（英文，清单必填，单行、句号结尾）**
 
-> Use your Google TV remote in the DeepSeek Harness web UI to dictate, send, insert a newline and delete text — without touching the keyboard, with every key rebindable.
+> Use your Google Remote in the DeepSeek Harness web UI to dictate, send, insert a newline and delete text — without touching the keyboard, with every key rebindable.
 
 **一句话（中文）**
 
@@ -134,7 +134,7 @@ url: https://github.com/<owner>/dsh-remote-keymap
 name: <owner>/dsh-remote-keymap
 category: remote
 description:
-  en: 'Use your Google TV remote in the DeepSeek Harness web UI to dictate, send, insert a newline and delete text — without touching the keyboard, with every key rebindable.'
+  en: 'Use your Google Remote in the DeepSeek Harness web UI to dictate, send, insert a newline and delete text — without touching the keyboard, with every key rebindable.'
   zh: '用谷歌遥控器在 DeepSeek Harness 网页里说话、发送、换行、删字——少打字。每个键都能自己指定，语音键按第二次就结束并识别。'
 icon: https://raw.githubusercontent.com/<owner>/dsh-remote-keymap/main/assets/icon-180.png
 ```
