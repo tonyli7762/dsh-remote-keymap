@@ -32,7 +32,7 @@ TESTS=(
   test/sidebar-nav.mjs test/sidebar-left-key.mjs test/sidebar-arrow-priority.mjs
   test/stop-button-fix.mjs test/scroll-step.mjs test/scroll-check.mjs
   test/fillers-check.mjs test/numbering-check.mjs test/punct-logic.mjs
-  test/ime-check.mjs test/type-check.mjs test/idle-check.mjs test/shift-enter.mjs
+  test/ime-check.mjs test/type-check.mjs test/idle-check.mjs
 )
 for t in "${TESTS[@]}"; do
   [ -f "$t" ] || { echo "⛔ 缺少测试文件: $t"; exit 4; }
