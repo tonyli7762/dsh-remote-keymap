@@ -79,12 +79,12 @@ def set_volume(spec):
 
 def device_is_video_remote(name):
     """
-    判断是不是「Chromecast 四键电视遥控器」—— 它和遥控器语音键必须区分开。
+    判断是不是「Chromecast 四键遥控器」—— 它和遥控器语音键必须区分开。
 
     2026-12-09 实测（用户报「电脑把鼠标误认成遥控器语音输入设备」）：
     本机有两个名字里都带 `remote` 的设备：
       - `/dev/input/event15`  `Chromecast Remote Keyboard` ← 真身，语音键在这里（`KEY_BROWSER_HOME` 172）
-      - `/dev/input/event17`  `Chromecast Remote`          ← 四键电视遥控器，key 能力位 **全 0**，只有按键，
+      - `/dev/input/event17`  `Chromecast Remote`          ← 四键遥控器，key 能力位 **全 0**，只有按键，
                                                              不是键盘、没有语音键
     光按名字匹配 `remote` 会先撞上 event15（文件名排序），但一旦遥控器重枚举或换名，
     就会落到 event17 上 → 语音键永远收不到，表现为「遥控器语音键偶尔失灵」。
@@ -127,7 +127,7 @@ def device_is_keyboard(name):
     系统和其他程序再也收不到它的按键。如果误抓到笔记本/外接键盘，
     用户的打字就全废了（键进了遥控器通道，浏览器拿不到）。
 
-    ★ 电视遥控器（event17 / event15）**不算**普通键盘：它们本来就是 daemon 要独占的对象，
+    ★ 遥控器（event17 / event15）**不算**普通键盘：它们本来就是 daemon 要独占的对象，
     而且都在 /proc/bus/input/devices 里带 `sysrq kbd` 兼容性（event17 还声明了 KEY_ENTER），
     用「有没有 A/Z/Enter」判必然误杀。所以遥控器节点先走 device_is_video_remote() 放行。
     """
@@ -201,7 +201,7 @@ def pick_input_device(explicit=None):
     ★ 2026-12-09 用户报「把鼠标当成了遥控器语音输入设备」后补的三道闸：
       - AiMouse / *Mouse 一律跳过（鼠标的语音键走它自己的守护进程 + 自己的模型，不进这里）；
       - 「Chromecast Remote Mouse」(event16) 名字带 Mouse，被上一条挡掉；
-      - 带 remote 名字但**没有 kbd** 的「Chromecast Remote」(event17，四键电视遥控器) 也跳过。
+      - 带 remote 名字但**没有 kbd** 的「Chromecast Remote」(event17，四键遥控器) 也跳过。
       全部命中才返回 event15「Chromecast Remote Keyboard」。
     """
     if explicit:
@@ -232,7 +232,7 @@ def reader(device, grab):
                     time.sleep(5)
                     continue
                 # 兜底安全阀：就算走到这里，也不许抓普通键盘
-                # ★ 电视遥控器先放行：它带 sysrq kbd 兼容性、还可能声明 KEY_ENTER，
+                # ★ 遥控器先放行：它带 sysrq kbd 兼容性、还可能声明 KEY_ENTER，
                 #   用「有 A/Z/Enter 就是键盘」判必然误杀 → 上一版就死在这里（event15 被拒）。
                 if grab and not device_is_video_remote(device) and device_is_keyboard(os.path.basename(device)):
                     last['device'] = f'{device} (是普通键盘，拒绝独占)'

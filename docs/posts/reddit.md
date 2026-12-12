@@ -2,7 +2,7 @@
 
 **Title (English)**: I turned a Google TV remote into a dictation keyboard for a browser app
 
-**Title (中文，发中文社区时用)**: 我把电视遥控器变成了浏览器里的语音键盘
+**Title (中文，发中文社区时用)**: 我把遥控器变成了浏览器里的语音键盘
 
 **Body (English, post this first)**:
 
