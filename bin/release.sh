@@ -44,7 +44,33 @@ echo "测试全绿（${#TESTS[@]} 个）"
 git add -A
 git commit -m "release: v$want" || echo "（无改动可提交）"
 git push origin master:main
-npm publish
+
+# npm 发布：遇到「staged 占位」不是失败，是上一次 publish 还在处理中，要等它落地/重试
+publish_npm() {
+  for i in 1 2 3 4 5 6; do
+    if npm publish 2>&1 | tee /tmp/npm-publish.log | tail -n 2; then
+      return 0
+    fi
+    if grep -q "previously staged" /tmp/npm-publish.log; then
+      echo "… npm 说 $want 已被 staged 占用（上一次还在处理），等 30s 重试（$i/6）"
+      sleep 30
+      continue
+    fi
+    return 1
+  done
+  return 1
+}
+publish_npm || { echo "⛔ npm publish 失败，已停在本地提交+push（tag 未打）"; exit 5; }
+
+# 发布后轮询 registry，确认版本真的可被安装（最多 3 分钟）
+echo "… 等 registry 出现 $want"
+for i in $(seq 1 18); do
+  seen=$(curl -s -m 15 "https://registry.npmjs.org/dsh-remote-keymap?t=$(date +%s)" | node -e 'let t="";process.stdin.on("data",d=>t+=d).on("end",()=>{try{const j=JSON.parse(t);process.stdout.write(j.versions&&j.versions[process.argv[1]]?"yes":"no")}catch{process.stdout.write("no")}})' "$want")
+  [ "$seen" = "yes" ] && { echo "✅ registry 已出现 $want"; break; }
+  sleep 10
+done
+[ "$seen" = "yes" ] || { echo "⛔ 3 分钟内 registry 未出现 $want，先别关窗口，稍后手动核实"; exit 6; }
+
 git tag "v$want"
 git push origin "v$want"
-echo "✅ 已发布 v$want（GitHub Release 页面需在网页端创建）"
+echo "✅ 已发布 v$want（GitHub Release 用 API 建：见 RULES 第四十五课）"
