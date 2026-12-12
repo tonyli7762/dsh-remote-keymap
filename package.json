@@ -1,6 +1,6 @@
 {
   "name": "dsh-remote-keymap",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "description": "用谷歌遥控器在 DeepSeek Harness 里语音输入、发送、换行、删字——少打字。Google remote voice input for AI agents: dictate, send, newline and delete inside DeepSeek Harness, without typing.",
   "type": "module",
   "main": "lib/index.js",
