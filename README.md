@@ -7,9 +7,9 @@ Type with a **Google TV remote** (Chromecast / Google TV) inside DeepSeek Harnes
 insert a newline, delete text and scroll**, without touching the keyboard. Works in the browser UI and
 in the desktop app.
 
-![遥控器按键演示 / Remote key demo](assets/demo.gif)
+![谷歌遥控器按键演示 / Remote key demo](assets/demo.gif)
 
-> **为什么需要它**：遥控器上那颗「语音键」（黑色圆键／助理键）在电脑上**不发键盘事件**，走蓝牙语音通道——
+> **为什么需要它**：谷歌遥控器上那颗「语音键」（黑色圆键／助理键）在电脑上**不发键盘事件**，走蓝牙语音通道——
 > 2026-12-12 实测：按下时 `/dev/input` 零事件，蓝牙 3 个可订阅私有特征也零通知；
 > 但**主页键、返回键、方向环这些会发**——把它们接过来，就能躺着说话、删改、发送。
 >
@@ -26,15 +26,15 @@ in the desktop app.
 
 ## 到底省多少时间 / How much time it saves
 
-**一句话：同样 60 个字，用遥控器方向键打字约 10–12 分钟，用语音约 1 分钟。**
+**一句话：同样 60 个字，用谷歌遥控器方向键打字约 10–12 分钟，用语音约 1 分钟。**
 
 | 输入方式 | 速度（估算） | 打 60 个字要多久 | 说明 |
 |---|---|---|---|
-| 遥控器方向键选字 | **4–6 字/分钟** | **10–15 分钟** | 方向环逐格移动 + OK 确认，一个常用字常要按 3–6 下 |
+| 谷歌遥控器方向键选字 | **4–6 字/分钟** | **10–15 分钟** | 方向环逐格移动 + OK 确认，一个常用字常要按 3–6 下 |
 | 手机 / 电脑键盘 | 30–40 字/分钟 | 1.5–2 分钟 | 基准对照 |
 | **本插件 + 语音** | **50–70 字/分钟** | **约 1 分钟** | 说 60 字约 25–30 秒，加上修正与标点 |
 
-- **一段 60 字的话：遥控器手打 ≈ 12 分钟 → 语音 ≈ 1 分钟，省 90% 以上。**
+- **一段 60 字的话：谷歌遥控器手打 ≈ 12 分钟 → 语音 ≈ 1 分钟，省 90% 以上。**
 - 一天写 10 段这样的话：**少按 100 分钟以上**。
 - 上面是**估算**（插件无法实测打字速度）：方向键按 4–6 字/分、语音按 50–70 字/分（已算上口误和修改）。
 
@@ -57,7 +57,7 @@ in the desktop app.
 中文：
 
 - **十六个动作**，每个都能自己绑：语音输入、删一个字符、删一个词、清空草稿、发送、换行、复制草稿、聚焦输入框、插入一段文本、光标左右各移一格/一个词、消息区上下翻、进左侧会话栏、进右侧文件面板。
-- **学习式绑定**：设置页点「学习」→ 按一下遥控器 → 立刻生效，不用记键码。
+- **学习式绑定**：设置页点「学习」→ 按一下谷歌遥控器 → 立刻生效，不用记键码。
 - **默认值可改**：下表只是出厂默认，随时点「学习」换成你顺手的键，也能点「清除」解绑。
 - **三区方向键导航（同一个键两种用法）**：
   - **←**：输入框里**逐字**左移；移到最左再按一次 → 跳进左侧会话列表。
@@ -105,7 +105,7 @@ For bugs, install problems or feature requests, please use
 
 1. 装好插件 → 刷新网页 → 账号菜单 → 设置 → **通用设置** → 找到「Google TV remote voice input ｜ 谷歌遥控器语音输入」。
 2. 选**按键来源**：只是试试选「浏览器（默认，免安装）」；装了本机服务选「本机服务（更准）」。
-3. 在动作表里点「学习」→ 20 秒内按一下遥控器上的键；回对话页试一下。
+3. 在动作表里点「学习」→ 20 秒内按一下谷歌遥控器上的键；回对话页试一下。
 
 English:
 
@@ -122,7 +122,7 @@ English:
 | 你输入什么 | 能不能搜到 | 说明 |
 |---|---|---|
 | `dsh-remote-keymap` | ✅ 最准 | 包名，全站唯一 |
-| `遥控器`、`谷歌遥控器` | ✅ | 命中卡片标题里的中文 |
+| `谷歌遥控器`、`谷歌遥控器` | ✅ | 两个词都能搜到 |
 | `remote`、`Google TV`、`voice` | ✅ | 命中标题与描述里的英文 |
 
 - **入口**：DSH 左侧「插件市场」→ 顶部搜索框。
@@ -135,7 +135,7 @@ English:
 | What you type | Found? | Notes |
 |---|---|---|
 | `dsh-remote-keymap` | ✅ best match | the package name, unique on the site |
-| `遥控器`, `谷歌遥控器` | ✅ | matches the Chinese part of the card title |
+| `谷歌遥控器`, `谷歌遥控器` | ✅ | either term finds it |
 | `remote`, `Google TV`, `voice` | ✅ | matches the English title and description |
 
 - **Where**: DSH left sidebar → *Plugin Marketplace* → the search box on top.
@@ -149,16 +149,16 @@ English:
 
 中文：
 
-一句话：market 里只有这个插件直接吃**遥控器上的按键**；同类插件要么用手机，要么用键盘热键。
+一句话：market 里只有这个插件直接吃**谷歌遥控器上的按键**；同类插件要么用手机，要么用键盘热键。
 
 | | 本项目 | 手机遥控类（dsh-gb / dsh-mini-remote） | 热键听写类（dsh-voice-hotkey / dsh-dictation-hotkey / dsh-voice-scribe） |
 |---|---|---|---|
-| 按什么 | **遥控器** | 手机屏幕 | 电脑键盘热键（Alt+V 等） |
+| 按什么 | **谷歌遥控器** | 手机屏幕 | 电脑键盘热键（Alt+V 等） |
 | 完全不碰键盘/手机 | ✅ | ⚠️ 要先掏手机 | ❌ 要先按热键 |
 | 三区方向键导航 | ✅ | ❌ | ❌ |
 | 连说多段自动编号 + 去口水词 | ✅ | ❌ | ❌ |
 
-**适合**：大屏 + 浏览器，手边只有一颗遥控器——不用键盘，也不用掏手机。
+**适合**：浏览器 + 一颗谷歌遥控器——不用键盘，也不用掏手机。
 **不适合**：想用手机远程看进度（用 `dsh-gb` / `dsh-mini-remote`），或键盘就在手边、只想要更顺的听写（用 `dsh-voice-hotkey`）。
 
 English:
@@ -193,9 +193,9 @@ with the only wish being smoother dictation (`dsh-voice-hotkey`).
 >
 > Everything above is a **default**: change any row in the settings page; your changes stay in your browser.
 
-## 遥控器按键对照（1–14）/ Key map (1–14)
+## 谷歌遥控器按键对照（1–14）/ Key map (1–14)
 
-![遥控器正面与右侧面按键编号 / Numbered keys](assets/remote-diagram-numbered.jpg)
+![谷歌遥控器正面与右侧面按键编号 / Numbered keys](assets/remote-diagram-numbered.jpg)
 
 | # | 键 / Key | Linux keycode |
 |---|---|---|
@@ -217,7 +217,7 @@ with the only wish being smoother dictation (`dsh-voice-hotkey`).
 - 图上的数字是**按键内置编号**（Linux keycode），与设置页表格里的编号**一一对应**。
 - **黑色的圆键（语音助理键）不编号**：它在多数型号上不发键盘事件（声音走蓝牙语音通道），所以接不过来。
   如果你这台按它能在「扫描按键（15 秒）」里刷出键码，就能照常绑定。
-- 你的遥控器型号不同、键位不同也没关系：编号只跟「学习」结果对应，实际以你按下去时表格显示的那一行为准。
+- 你的谷歌遥控器型号不同、键位不同也没关系：编号只跟「学习」结果对应，实际以你按下去时表格显示的那一行为准。
 
 - The numbers are the **built-in key codes** (Linux keycodes) and match the numbers shown in the
   settings table one-to-one.
@@ -230,7 +230,7 @@ with the only wish being smoother dictation (`dsh-voice-hotkey`).
 
 | 模式 / Mode | 说明 / What it does | 适合 / Best for |
 |---|---|---|
-| 浏览器 / Browser（默认） | 插件直接听 keydown，免安装；**输入法会吞掉多数遥控器键**（只报 `Process`/229） / listens to keydown; zero install, but the IME swallows most remote keys | 上架给别人用 / shipping to others |
+| 浏览器 / Browser（默认） | 插件直接听 keydown，免安装；**输入法会吞掉多数谷歌遥控器键**（只报 `Process`/229） / listens to keydown; zero install, but the IME swallows most remote keys | 上架给别人用 / shipping to others |
 | 本机服务 / Local service | `tools/remotekeyd.py` 直接读 `/dev/input/event*`（按设备名自动发现）并 `EVIOCGRAB` 独占，键名永远准确 / reads evdev directly and grabs the device, exact key names | 自己这台 Linux 机器 / your own Linux box |
 
 装本机服务 / Install the service:
@@ -250,9 +250,9 @@ curl -s http://127.0.0.1:8941/healthz   # {"grabbed":true,"device":"/dev/input/e
 |---|---|---|---|
 | 设置页、绑定表、页面按钮面板 / Settings, bindings, panel | ✅ | ✅ | ✅ |
 | 本机服务（直读 evdev）/ Local service | ✅ | ❌ | ❌ |
-| 遥控器真实按键信号 / Real key signal | ✅ | ❌（RawInput 无实现） | ❌（IOKit 无实现） |
+| 谷歌遥控器真实按键信号 / Real key signal | ✅ | ❌（RawInput 无实现） | ❌（IOKit 无实现） |
 
-插件本体是纯浏览器 JS；Windows / macOS **未在真机验证**（能装、能开设置页，但读不到遥控器按键）。
+插件本体是纯浏览器 JS；Windows / macOS **未在真机验证**（能装、能开设置页，但读不到谷歌遥控器按键）。
 The plugin body is plain browser JavaScript; Windows and macOS are **not verified on real hardware**
 (it installs and opens the settings page, but cannot read the remote's keys).
 
@@ -272,8 +272,8 @@ The plugin body is plain browser JavaScript; Windows and macOS are **not verifie
 
 ## 已知限制 / Known limits
 
-- 遥控器语音键本身通常不发键盘事件，只能借主页键等代替。
-- 按键只送到**有焦点的窗口**；网页不在前台时按遥控器等于在别的程序里打字。
+- 谷歌遥控器语音键本身通常不发键盘事件，只能借主页键等代替。
+- 按键只送到**有焦点的窗口**；网页不在前台时按谷歌遥控器等于在别的程序里打字。
 - 方向键/音量键已改成可用，但**绑了会占用光标移动和系统音量**，不想要就在设置里「清除」。
 - 绑定存在浏览器 `localStorage`，换浏览器或清缓存会丢，需要重新学。
 

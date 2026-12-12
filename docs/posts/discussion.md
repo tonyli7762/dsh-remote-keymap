@@ -10,7 +10,7 @@
 ![演示动图](https://raw.githubusercontent.com/tonyli7762/dsh-remote-keymap/main/assets/demo.gif)
 
 **它解决什么**
-把 Google TV / Chromecast 遥控器当成输入法：主页键说话、OK 发送、返回删字、方向键移光标；
+把 Google TV / Chromecast 谷歌遥控器当成输入法：主页键说话、OK 发送、返回删字、方向键移光标；
 ← 在草稿最左再按一次进左侧边栏，→ 在最右再按一次开右侧边栏。
 
 **装法**
@@ -27,7 +27,7 @@ DSH 版本：
 复现步骤：
 ```
 
-已知限制：遥控器上的黑色助理键不发任何键盘事件（evdev 与厂商 GATT 都实测过），请用主页键代替。
+已知限制：谷歌遥控器上的黑色助理键不发任何键盘事件（evdev 与厂商 GATT 都实测过），请用主页键代替。
 
 ---
 

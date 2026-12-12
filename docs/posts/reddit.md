@@ -2,7 +2,7 @@
 
 **Title (English)**: I turned a Google TV remote into a dictation keyboard for a browser app
 
-**Title (中文，发中文社区时用)**: 我把遥控器变成了浏览器里的语音键盘
+**Title (中文，发中文社区时用)**: 我把谷歌遥控器变成了浏览器里的语音键盘
 
 **Body (English, post this first)**:
 
@@ -38,18 +38,18 @@ Repo: https://github.com/tonyli7762/dsh-remote-keymap · MIT
 
 **中文版（发中文社区 / 回复中文提问时用）**
 
-闲置的 Chromecast / Google TV 遥控器能替你打字。
+闲置的 Chromecast / Google TV 谷歌遥控器能替你打字。
 
 ![演示动图](https://raw.githubusercontent.com/tonyli7762/dsh-remote-keymap/main/assets/demo.gif)
 
-我做了一个开源小插件，把遥控器按键接到 DeepSeek Harness（带网页端的编程 Agent）上：
+我做了一个开源小插件，把谷歌遥控器按键接到 DeepSeek Harness（带网页端的编程 Agent）上：
 
 - **主页键**：开始 / 结束语音输入（用页面自己的麦克风）
 - **OK**：发送 · **返回**：删一个字
 - **← / →**：逐字移光标；到最左 / 最右再按一次 → 打开左侧边栏 / 右侧边栏
 - **↑ / ↓**：翻历史；在左侧边栏里则切换会话
 
-省时：同样 60 个字，遥控器手打约 10–12 分钟，语音约 1 分钟。
+省时：同样 60 个字，谷歌遥控器手打约 10–12 分钟，语音约 1 分钟。
 
 ```bash
 dsh plugin --profile web add dsh-remote-keymap

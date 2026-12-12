@@ -30,7 +30,7 @@ Add tonyli7762/dsh-remote-keymap
 Use your **Google TV remote** in DeepSeek Harness to dictate, send, insert a newline and delete
 text, without touching the keyboard.
 
-> 为什么需要它 / Why: 遥控器的「语音键」在电脑上不产生键盘事件（走蓝牙专有通道），
+> 为什么需要它 / Why: 谷歌遥控器的「语音键」在电脑上不产生键盘事件（走蓝牙专有通道），
 > 但**主页键、返回键、方向环**是发键盘事件的 —— 把它们接过来，就能躺着说话、改字、发消息。
 > The dedicated voice button emits no HID key events, but **Home, Back and the D-pad do**.
 
@@ -85,7 +85,7 @@ text, without touching the keyboard.
 - 插件本体是**纯浏览器 JS**，三平台都能装、都能开设置页（Windows / macOS 未在真机验证，已在 README 注明）。
 - **桌面端（Electron）与网页端是同一套界面**，插件本体照常工作；桌面端**默认没启用**官方语音组件，
   README 里给了两行修法（`dependencies` + `dsh.profile.bundles` 两处都要加）。
-- 非 Linux 上「语音输入」这类动作**仍然可用**（点页面上的麦克风按钮），只是读不到遥控器的真实按键。
+- 非 Linux 上「语音输入」这类动作**仍然可用**（点页面上的麦克风按钮），只是读不到谷歌遥控器的真实按键。
 
 > The plugin body is plain browser JavaScript, so it installs on all three platforms.
 > `remotekeyd` reads Linux `/dev/input` only; Windows (RawInput) and macOS (IOKit) have no counterpart.
@@ -94,7 +94,7 @@ text, without touching the keyboard.
 
 **两种按键来源 / Two key sources**
 
-1. **浏览器直吃 / Browser keys** — 免安装、三平台通用；缺点是输入法会把多数遥控器键吃掉（只报 `Process`/229）。
+1. **浏览器直吃 / Browser keys** — 免安装、三平台通用；缺点是输入法会把多数谷歌遥控器键吃掉（只报 `Process`/229）。
 2. **本机服务 `remotekeyd` / Local service** — 直接读 `/dev/input/event*`（按设备名自动发现，不写死编号），
    `EVIOCGRAB` 独占，键名永远准确。
 
@@ -118,7 +118,7 @@ npx --yes dsh-remote-keymap-install-daemon
 
 ## 截图 / Screenshots
 
-已在本仓库 `screenshots.json` 声明 4 张：遥控器**正面 + 右侧面按键编号图**、遥控器实拍图、
+已在本仓库 `screenshots.json` 声明 4 张：谷歌遥控器**正面 + 右侧面按键编号图**、谷歌遥控器实拍图、
 设置页深色 / 浅色。Screenshots are declared in the plugin's own repository via `screenshots.json`,
 so they can be updated without a pull request here.
 
