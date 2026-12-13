@@ -57,6 +57,7 @@ in the desktop app.
 中文：
 
 - **十六个动作**，每个都能自己绑：语音输入、删一个字符、删一个词、清空草稿、发送、换行、复制草稿、聚焦输入框、插入一段文本、光标左右各移一格/一个词、消息区上下翻、进左侧会话栏、进右侧文件面板。
+- **长按清除键 = 清掉这一段**：短按删一个词；按住 0.65 秒松手，整段清空（只清最后一段，不影响上一段；再长按一次清上一段）。
 - **学习式绑定**：设置页点「学习」→ 按一下谷歌遥控器 → 立刻生效，不用记键码。
 - **默认值可改**：下表只是出厂默认，随时点「学习」换成你顺手的键，也能点「清除」解绑。
 - **三区方向键导航（同一个键两种用法）**：
@@ -74,6 +75,8 @@ English:
 - **Sixteen actions**, all rebindable: dictate, delete a character, delete a word, clear the draft, send,
   newline, copy the draft, focus the composer, insert a snippet, move the caret by a character or a word,
   scroll the transcript up/down, jump into the left session list, jump into the right-hand panel.
+- **Long-press the delete key = clear this paragraph**: short press deletes a word; hold ~0.65 s to clear the
+  last paragraph only (press again to clear the previous one).
 - **Learn-to-bind**: click *Learn* on a row, press the remote key once — done. No keycodes to remember.
 - **Defaults are editable**: the table below is only the factory default; use *Learn* to change any key,
   *Clear* to unbind.
