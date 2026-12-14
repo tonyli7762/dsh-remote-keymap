@@ -64,7 +64,12 @@ check('连续水词「嗯，呃，」', clean('嗯，呃，然后呢', list) ===
 check('❗不碰词中间：额度', clean('额度不够用', list) === '额度不够用', clean('额度不够用', list))
 check('❗不碰词中间：额头', clean('额头有点疼', list) === '额头有点疼', clean('额头有点疼', list))
 check('❗不碰词中间：哦豁', clean('哦豁完了', list) === '哦豁完了', clean('哦豁完了', list))
-check('全是水词 → 保留原文（不删空）', clean('嗯嗯', list) === '嗯嗯', clean('嗯嗯', list))
+// 【2026-12-14 改契约】原来断言「全是水词 → 保留原文（不删空）」。
+// 用户实测报告：设置里明明勾了「清理口水词」，语音里的「嗯/呃」还在输入框里。
+// 根因就是这条契约——整段清空后 `out || src` 把原文退回来了。
+// 现在的行为：整段只有水词 → 清空（这是用户要的）。
+check('全是水词 → 清空', clean('嗯嗯', list) === '', JSON.stringify(clean('嗯嗯', list)))
+check('整段只有一个水词+标点 → 清空', clean('呃。', list) === '', JSON.stringify(clean('呃。', list)))
 check('空串安全', clean('', list) === '', JSON.stringify(clean('', list)))
 check('自定义词表「那个」', clean('那个，我想问一下', parse('那个')) === '我想问一下', clean('那个，我想问一下', parse('那个')))
 check('自定义词表「就是说」', clean('就是说，这个得改', parse('就是说')) === '这个得改', clean('就是说，这个得改', parse('就是说')))
