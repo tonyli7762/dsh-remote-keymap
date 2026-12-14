@@ -68,7 +68,7 @@ in the desktop app.
 - **连说多段自动编号**：接着说，草稿自动排成 `1. …` / `2. …`。
 - **自动清理口水词**：默认删掉「嗯/呃/额/唔/哎/唉/哦/噢/欸/诶」，词表可改，只删独立成词的字。
 - **整理口语（修识别断句）**：语音识别常见毛病一次修完——停顿被切成的碎句（「我。」单独成句）、
-  说话重头的重复句、句首的「然后呢/那么」、英文感叹词「Oh。/OK。」、重复标点、半截句被切断
+  说话重头的重复句（保留最后一次）、句首的「然后呢/那么」、英文感叹词「Oh。/OK。」、重复标点、半截句被切断
   （「你把优化完的。」+「发出来。」→「你把优化完的发出来。」）。连接词表可改，只删**句首**的。
 - **语音键两种行为**：按住说话 / 按一下开始再按一下结束；识别完自动补标点（可关）。
 - **翻页有度**：主会话 ↑↓ 每次翻 30%，不会一下跳过头。
@@ -94,7 +94,7 @@ English:
 - **Auto-numbered dictation**: keep talking and the draft becomes `1. …` / `2. …`.
 - **Filler cleanup**: strips 嗯/呃/额/唔/哎/唉/哦/噢/欸/诶 by default, list editable, only standalone words.
 - **Spoken-dictation tidy-up**: fixes what speech recognition gets wrong — pauses split into stray
-  periods ("我。" on its own), the same phrase said twice, sentence-initial 然后呢/那么, English
+  periods ("我。" on its own), the same phrase said twice (the last one is kept), sentence-initial 然后呢/那么, English
   "Oh。"/"OK。", duplicated punctuation, and sentences cut mid-phrase
   ("你把优化完的。" + "发出来。" → "你把优化完的发出来。"). The connector list is editable and
   only matches at the **start** of a sentence.
