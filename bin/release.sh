@@ -33,7 +33,7 @@ TESTS=(
   test/binding-numbers.mjs test/default-bindings.mjs test/key-numbers.mjs
   test/sidebar-nav.mjs test/sidebar-left-key.mjs test/sidebar-arrow-priority.mjs
   test/stop-button-fix.mjs test/scroll-step.mjs test/right-scroller.mjs test/filler-clean.mjs
-  test/fillers-check.mjs test/numbering-check.mjs test/punct-logic.mjs
+  test/fillers-check.mjs test/tidy-check.mjs test/numbering-check.mjs test/punct-logic.mjs
 )
 for t in "${TESTS[@]}"; do
   [ -f "$t" ] || { echo "⛔ 缺少测试文件: $t"; exit 4; }
