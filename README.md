@@ -56,7 +56,7 @@ in the desktop app.
 
 中文：
 
-- **十六个动作**，每个都能自己绑：语音输入、删一个字符、删一个词、清空草稿、发送、换行、复制草稿、聚焦输入框、插入一段文本、光标左右各移一格/一个词、消息区上下翻、进左侧会话栏、进右侧文件面板。
+- **十六个动作**，每个都能自己绑：语音输入、删一个字符、删一个词、清空草稿、发送、换行、复制草稿、聚焦输入框、插入一段文本、光标左右各移一格/一个词、消息区上下翻、进左侧会话栏。（右侧文件面板不用单独绑——光标移到最右再按 → 就会打开。）
 - **长按清除键 = 清掉这一段**：短按删一个词；按住 0.65 秒松手，整段清空（只清最后一段，不影响上一段；再长按一次清上一段）。
 - **学习式绑定**：设置页点「学习」→ 按一下谷歌遥控器 → 立刻生效，不用记键码。
 - **默认值可改**：下表只是出厂默认，随时点「学习」换成你顺手的键，也能点「清除」解绑。
@@ -77,7 +77,8 @@ English:
 
 - **Sixteen actions**, all rebindable: dictate, delete a character, delete a word, clear the draft, send,
   newline, copy the draft, focus the composer, insert a snippet, move the caret by a character or a word,
-  scroll the transcript up/down, jump into the left session list, jump into the right-hand panel.
+  scroll the transcript up/down, jump into the left session list. (The right-hand panel is an extra effect
+  of → at the end of the caret — it needs no separate binding.)
 - **Long-press the delete key = clear this paragraph**: short press deletes a word; hold ~0.65 s to clear the
   last paragraph only (press again to clear the previous one).
 - **Learn-to-bind**: click *Learn* on a row, press the remote key once — done. No keycodes to remember.
@@ -174,17 +175,17 @@ English:
 
 English:
 
-In one line: this is the only plugin in the marketplace that drives DSH **straight from a TV remote's keys**;
+In one line: this is the only plugin in the marketplace that drives DSH **straight from a Google Remote's keys**;
 the alternatives use either a phone or a keyboard hotkey.
 
 | | This plugin | Phone remotes (dsh-gb / dsh-mini-remote) | Hotkey dictation (dsh-voice-hotkey / dsh-dictation-hotkey / dsh-voice-scribe) |
 |---|---|---|---|
-| What you press | **TV remote** | phone screen | keyboard hotkey (Alt+V …) |
+| What you press | **Google Remote** | phone screen | keyboard hotkey (Alt+V …) |
 | No keyboard, no phone | ✅ | ⚠️ grab your phone first | ❌ press a hotkey first |
 | Three-zone D-pad navigation | ✅ | ❌ | ❌ |
 | Auto-numbered multi-segment dictation | ✅ | ❌ | ❌ |
 
-**Fits**: a TV box / big screen with a browser, and only a remote within reach.
+**Fits**: a browser with only a Google Remote within reach.
 **Does not fit**: remote *watching* progress from a phone (`dsh-gb`, `dsh-mini-remote`) or a keyboard already at hand
 with the only wish being smoother dictation (`dsh-voice-hotkey`).
 

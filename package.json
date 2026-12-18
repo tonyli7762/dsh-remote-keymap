@@ -1,6 +1,6 @@
 {
   "name": "dsh-remote-keymap",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "description": "\u7528\u8c37\u6b4c\u9065\u63a7\u5668\u5728 DeepSeek Harness \u91cc\u8bed\u97f3\u8f93\u5165\u3001\u53d1\u9001\u3001\u6362\u884c\u3001\u5220\u5b57\u2014\u2014\u5c11\u6253\u5b57\u3002Google remote voice input for AI agents: dictate, send, newline and delete inside DeepSeek Harness, without typing.",
   "type": "module",
   "main": "lib/index.js",

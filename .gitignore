@@ -9,3 +9,6 @@ node_modules/
 *.bak-*
 .tmp-gh/
 .tmp-app/
+
+# 少数派投稿凭据（不入 git）
+.secrets/
