@@ -89,4 +89,30 @@ done
 
 git tag "v$want"
 git push origin "v$want"
-echo "✅ 已发布 v$want（GitHub Release 用 API 建：见 RULES 第四十五课）"
+
+# GitHub Release：gh CLI 走的就是网页端那套 API（RULES 第四十五课），免开浏览器。
+# 发版说明优先读 docs/releases/v<版本>.md；没有就自动用提交清单兜底。
+NOTES_FILE="docs/releases/v$want.md"
+if [ -f "$NOTES_FILE" ]; then
+  NOTES_ARGS=(--notes-file "$NOTES_FILE")
+  # 标题沿用仓库旧风格：v<版本> · 一句话说清这版干了啥（取说明首行）
+  HEADLINE=$(head -n 1 "$NOTES_FILE" | sed 's/^[[:space:]]*//')
+  TITLE="v$want · $HEADLINE"
+else
+  PREV=$(git describe --tags --abbrev=0 "v$want^" 2>/dev/null || echo "")
+  NOTES=$(git log --pretty='- %s' ${PREV:+"$PREV.."}"v$want" --no-merges)
+  NOTES_ARGS=(--notes "$NOTES")
+  TITLE="v$want"
+fi
+if command -v gh >/dev/null 2>&1; then
+  if gh release view "v$want" >/dev/null 2>&1; then
+    echo "（GitHub Release v$want 已存在，跳过）"
+  else
+    gh release create "v$want" --title "$TITLE" "${NOTES_ARGS[@]}" \
+      && echo "✅ GitHub Release v$want 已建" \
+      || echo "⚠️ GitHub Release 没建成，手动补：gh release create v$want --title v$want"
+  fi
+else
+  echo "⚠️ 没装 gh，GitHub Release 要手动建：https://github.com/tonyli7762/dsh-remote-keymap/releases/new?tag=v$want"
+fi
+echo "✅ 已发布 v$want"
