@@ -44,6 +44,19 @@ echo "测试全绿（${#TESTS[@]} 个）"
 # 对外文案用词红线（RULES 第五十课）
 bash tools/check-wording.sh
 
+# npm 包内容门禁：备份文件 / 投稿凭据 / 采集日志不能进 tarball
+# ⚠️ npm 总会把 README* 收进包里（.gitignore、.npmignore、files 里的 !负向规则都拦不住，实测 2026-12-18），
+#    所以根目录里不能留 README.md.bak-* 这种文件——只能挪到 .tmp-gh/bak/。
+PACK_LIST=$(npm pack --dry-run 2>&1 | awk '/^npm notice [0-9]/ {sub(/^npm notice [0-9.]+[kMB]?B? /, ""); print}')
+BAD=$(printf '%s\n' "$PACK_LIST" | grep -E '\.bak-|/\.secrets/|\.tmp-gh/|keylog\.jsonl' || true)
+if [ -n "$BAD" ]; then
+  echo "⛔ npm 包里混进了不该发布的文件："
+  printf '%s\n' "$BAD"
+  echo "   把备份挪到 .tmp-gh/bak/ 后重发（npm 会无条件带上 README*，ignore 规则拦不住）"
+  exit 7
+fi
+echo "npm 包内容干净（$(printf '%s\n' "$PACK_LIST" | grep -c .) 个文件）"
+
 git add -A
 git commit -m "release: v$want" || echo "（无改动可提交）"
 git push origin master:main
